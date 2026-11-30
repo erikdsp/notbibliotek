@@ -1,4 +1,5 @@
 import type { ConcertDetailedResponse } from "@/core/types";
+import { concertTimespanValues } from "@/features/musician/constants/concert-timespan-options";
 import { toLocalISODateString } from "@/utils/to-local-iso-date-string";
 
 type FilterConcertsByTimespanParams = {
@@ -12,7 +13,9 @@ export function filterConcertsByTimespan({
   timespanMonths,
   selectedConcertKey,
 }: FilterConcertsByTimespanParams): ConcertDetailedResponse[] {
-  const noFiltering = timespanMonths === null || timespanMonths === "all";
+  const noFiltering =
+    timespanMonths === null ||
+    timespanMonths === concertTimespanValues.allPastConcerts;
   if (noFiltering) return concerts;
 
   const months = Number(timespanMonths);

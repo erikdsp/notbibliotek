@@ -25,6 +25,7 @@ import { getDownloadAllSongsRequest } from "@/features/musician/mappers/get-down
 import { filterConcertsByTimespan } from "@/features/musician/lib/filter-concerts-by-timespan";
 import { MusiciansViewTitle } from "@/features/musician/components/MusiciansViewTitle";
 import type { SongSelection } from "@/types/song-selection";
+import { concertTimespanValues } from "@/features/musician/constants/concert-timespan-options";
 
 const log = createLogger("MusiciansView");
 
@@ -36,7 +37,9 @@ export function MusiciansView() {
     null,
   );
   const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
-  const [selectedTimespan, setSelectedTimespan] = useState<string | null>("1");
+  const [selectedTimespan, setSelectedTimespan] = useState<string | null>(
+    concertTimespanValues.oneMonth,
+  );
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const [preview, setPreview] = useState<{
     file: FileMetadata;
@@ -101,11 +104,11 @@ export function MusiciansView() {
   const selectedSong = allSongs.find((song) => song.id === selectedSongId);
 
   const songSelection: SongSelection =
-  selectedSongId !== null
-    ? { status: "not-selected" }
-    : selectedSong === undefined
-      ? { status: "not-found" }
-      : { status: "selected", song: selectedSong };
+    selectedSongId === null
+      ? { status: "not-selected" }
+      : selectedSong === undefined
+        ? { status: "not-found" }
+        : { status: "selected", song: selectedSong };
 
   function handlePreview(file: FileMetadata, title: string) {
     setPreview({ file, title });
@@ -193,10 +196,9 @@ export function MusiciansView() {
     <div className="min-h-screen flex flex-col">
       <main className="w-full max-w-5xl mx-auto flex-1 px-3 lg:px-6 py-6 pb-16 bg-background">
         <section className="flex flex-1 flex-col items-center justify-center gap-4 md:px-3 lg:gap-6 lg:p-0">
-
           <MusiciansViewTitle />
 
-          <Separator className={"max-w-4xl"}/>
+          <Separator className={"max-w-4xl"} />
 
           <SheetMusicFilters
             concerts={filteredConcerts}
@@ -214,7 +216,7 @@ export function MusiciansView() {
             onMoreOptionsOpenChange={setMoreOptionsOpen}
           />
 
-          <Separator className={"max-w-4xl mb-3"}/>
+          <Separator className={"max-w-4xl mb-3"} />
 
           <SheetMusicSection
             songSelection={songSelection}
