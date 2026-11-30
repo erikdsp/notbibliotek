@@ -1,11 +1,12 @@
 import type { ConcertDetailedResponse } from "@/core/types";
 import { resetValue, type SelectOptionSection } from "@/types/select-option";
 import { formatDate } from "@/utils";
+import { toLocalISODateString } from "@/utils/to-local-iso-date-string";
 
 export function createConcertOptions(
   concerts: ConcertDetailedResponse[],
 ): SelectOptionSection[] {
-  const today = new Date().toLocaleDateString("sv-SE");
+  const today = toLocalISODateString(new Date());
   const upcomingConcerts = concerts.filter((concert) => concert.date >= today);
   const pastConcerts = concerts.filter((concert) => concert.date < today);
 
