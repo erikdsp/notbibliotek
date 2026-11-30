@@ -7,34 +7,41 @@ export function createConcertOptions(
   concerts: ConcertDetailedResponse[],
 ): SelectOptionSection[] {
   const today = toLocalISODateString(new Date());
-  const upcomingConcerts = concerts.filter((concert) => concert.date >= today);
-  const pastConcerts = concerts.filter((concert) => concert.date < today);
 
-  const result: SelectOptionSection[] = [
-    {
-      options: [
-        { label: "Reset setlist / concert selection", value: resetValue },
-      ],
-      hideWhenNoSelection: true,
-    },
-    { sectionLabel: "Upcoming concerts", options: [] },
-  ];
+  const resetSection: SelectOptionSection = {
+    options: [
+      { label: "Reset setlist / concert selection", value: resetValue },
+    ],
+    hideWhenNoSelection: true,
+  };
 
-  for (const concert of upcomingConcerts) {
-    result[1].options.push({
+  const upcomingSection: SelectOptionSection = {
+    sectionLabel: "Upcoming concerts",
+    options: [],
+  };
+
+  const pastSection: SelectOptionSection = {
+    sectionLabel: "Past concerts",
+    options: [],
+  };
+
+  for (const concert of concerts) {
+    const option = {
       label: `${concert.name} - ${formatDate(concert.date)}`,
       value: concert.key,
-    });
+    };
+
+    if (concert.date >= today) {
+      upcomingSection.options.push(option);
+    } else {
+      pastSection.options.push(option);
+    }
   }
 
-  if (pastConcerts.length > 0) {
-    result.push({ sectionLabel: "Past concerts", options: [] });
-    for (const concert of pastConcerts) {
-      result[2].options.push({
-        label: `${concert.name} - ${formatDate(concert.date)}`,
-        value: concert.key,
-      });
-    }
+  const result = [resetSection, upcomingSection];
+
+  if (pastSection.options.length > 0) {
+    result.push(pastSection);
   }
 
   return result;
