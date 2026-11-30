@@ -1,0 +1,60 @@
+:root {
+  --brand-font-size: var(--text-5xl);
+  --brand-line-height: var(--text-5xl--line-height);
+  --brand-font-size-sm: var(--text-4xl);
+  --brand-line-height-sm: var(--text-4xl--line-height);
+
+  --background-image: none;
+  --background-opacity: 1;
+  --background-attachment: scroll;
+  --background-position: center;
+  --background-size: cover;
+  --background-repeat: no-repeat;
+
+  --custom--surface: var(--color--off-white);
+  --custom--surface-muted: var(--color--light-gray);
+  --custom--text: var(--color--charcoal);
+  --custom--text-muted: var(--color--dark-gray);
+  --custom--primary: var(--color--dark-blue);
+  --custom--primary-text: var(--color--white);
+  --custom--border: var(--color--soft-gray);
+  --custom--focus-ring: var(--color--medium-gray);
+  --custom--scrollbar-thumb: var(--color--medium-gray);
+  --custom--scrollbar-track: var(--custom--surface);
+
+  --background: var(--custom--surface);
+  --foreground: var(--custom--text);
+
+  --primary: var(--custom--primary);
+  --primary-foreground: var(--custom--primary-text);
+
+  --secondary: var(--custom--surface-muted);
+  --secondary-foreground: var(--custom--text);
+
+  --accent: var(--custom--surface-muted);
+  --accent-foreground: var(--custom--text);
+
+  --card: var(--custom--surface);
+  --card-foreground: var(--custom--text);
+
+  --popover: var(--custom--surface);
+  --popover-foreground: var(--custom--text);
+
+  --muted: var(--custom--surface-muted);
+  --muted-foreground: var(--custom--text-muted);
+
+  --border: var(--custom--border);
+  --input: var(--custom--border);
+  --ring: var(--custom--focus-ring);
+
+  scrollbar-color: var(--custom--scrollbar-thumb) var(--custom--scrollbar-track);
+
+  --color--white: #ffffff;
+  --color--off-white: #f8f9fa;
+  --color--charcoal: #191b20;
+  --color--dark-blue: #28384e;
+  --color--light-gray: #eef0f2;
+  --color--soft-gray: #e0e3e7;
+  --color--medium-gray: #a0a5ae;
+  --color--dark-gray: #626873;
+}
