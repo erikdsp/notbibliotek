@@ -5,22 +5,21 @@ import { resetValue, type SelectOptionSection } from "@/types/select-option";
 export function createInstrumentOptions(
   instruments: Instrument[],
 ): SelectOptionSection[] {
-  
-  const result: SelectOptionSection[] = [
-    {
-      options: [{ label: "Reset instrument selection", value: resetValue }],
-      hideWhenNoSelection: true,
-    },
-    { options: [] },
-    { options: [{ label: "Odd Parts", value: oddPartsValue }] },
-  ];
+  const resetSection: SelectOptionSection = {
+    options: [{ label: "Reset instrument selection", value: resetValue }],
+    hideWhenNoSelection: true,
+  };
 
-  for (const instrument of instruments) {
-    result[1].options.push({
+  const instrumentSection: SelectOptionSection = {
+    options: instruments.map((instrument) => ({
       label: instrument.name,
       value: instrument.key,
-    });
-  }
+    })),
+  };
 
-  return result;
+  const oddPartsSection: SelectOptionSection = {
+    options: [{ label: "Odd Parts", value: oddPartsValue }],
+  };
+
+  return [resetSection, instrumentSection, oddPartsSection];
 }
