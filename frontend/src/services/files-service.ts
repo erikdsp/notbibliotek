@@ -1,8 +1,7 @@
-import { apiGet, apiPost } from "@/lib";
+import { apiGet } from "@/lib";
 import { ApiError } from "@/errors";
 import { API_BASE_URL } from "@/config";
 import { createLogger } from "@/utils/logger";
-import { parseFileResponse, type DownloadedFile } from "@/lib/parse-file-response";
 
 const log = createLogger("files-service");
 
