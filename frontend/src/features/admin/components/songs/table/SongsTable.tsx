@@ -8,8 +8,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatSongVersion } from "@/utils";
+import { formatDateTime } from "@/utils";
 import { Pencil } from "lucide-react";
+import { getCurrentVersion } from "@/features/musician/lib/get-current-version";
 
 type SongsTableProps = {
   songs: SongResponse[];
@@ -29,24 +30,30 @@ export function SongsTable({ songs, openEditor }: SongsTableProps) {
         </TableHeader>
 
         <TableBody>
-          {songs.map((song) => (
-            <TableRow key={song.id}>
-              <TableCell className="font-medium">{song.title}</TableCell>
-              <TableCell>
-                {formatSongVersion(song, song.current_version_id) ?? "—"}
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Edit ${song.title}`}
-                  onClick={() => openEditor(song.id)}
-                >
-                  <Pencil className="size-4" />
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+          {songs.map((song) => {
+            const currentVersion = getCurrentVersion(song);
+
+            return (
+              <TableRow key={song.id}>
+                <TableCell className="font-medium">{song.title}</TableCell>
+                <TableCell>
+                  {currentVersion === undefined
+                    ? "—"
+                    : formatDateTime(currentVersion.published_at)}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${song.title}`}
+                    onClick={() => openEditor(song.id)}
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
