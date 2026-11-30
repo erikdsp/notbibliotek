@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&display=swap");
-@import "tailwindcss";
+@import "tailwindcss" theme(static);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/space-grotesk";
@@ -10,6 +10,10 @@
   --font-sans: var(--body-font);
   --font-heading: var(--heading-font);
   --font-brand: var(--brand-font);
+  --text-brand: var(--brand-font-size);
+  --text-brand--line-height: var(--brand-line-height);
+  --text-brand-sm: var(--brand-font-size-sm);
+  --text-brand-sm--line-height: var(--brand-line-height-sm);
   --background-image: none;
   --background-opacity: 1;
   --background-size: cover;
@@ -60,6 +64,10 @@
   --body-font: "Space Grotesk Variable", sans-serif;
   --heading-font: var(--body-font);
   --brand-font: "Josefin Sans", sans-serif;
+  --brand-font-size: var(--text-5xl);
+  --brand-line-height: var(--text-5xl--line-height);
+  --brand-font-size-sm: var(--text-4xl);
+  --brand-line-height-sm: var(--text-4xl--line-height);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0.008 326);
   --card: oklch(1 0 0);
