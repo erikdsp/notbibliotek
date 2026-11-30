@@ -1,12 +1,8 @@
 import type { PublishedVersion, SongResponse } from "@/core/types";
 
 export function getCurrentVersion(
-  song: SongResponse | undefined,
+  song: SongResponse,
 ): PublishedVersion | undefined {
-  if (song === undefined) {
-    return undefined;
-  }
-
   if (song.current_version_id === null) {
     return undefined;
   }
