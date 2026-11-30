@@ -95,12 +95,15 @@ func main() {
 	instrumentHandler := httpHandler.NewInstrumentHandler(instrumentService)
 	concertHandler := httpHandler.NewConcertHandler(concertService)
 
+	customizationDir := "./customization"
+
 	router := httpHandler.NewRouter(
 		songHandler,
 		songVersionHandler,
 		fileHandler,
 		instrumentHandler,
 		concertHandler,
+		customizationDir,
 	)
 
 	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, router)
