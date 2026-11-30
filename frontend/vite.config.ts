@@ -12,4 +12,9 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/customization/": "http://localhost:8080",
+    },
+  },
 });

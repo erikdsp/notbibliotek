@@ -1,28 +1,19 @@
-# Build artifacts
-bin/
-build/
-
-# Temporary files
-*.test
-*.out
-*.exe
-*.dll
-*.so
-*.dylib
-coverage.*
-
 # Local configuration files
 .env
 backend/.credentials/
 
-# OS X specific files
-.DS_Store
+# Orchestra specific customization
+customization/
 
 # Local file storage
 backend/data/files/
 
 # Test output
 backend/internal/infrastructure/pdf/test_output
+
+# Build artifacts
+bin/
+build/
 
 # Dependency/vendor directories
 vendor/
@@ -46,3 +37,15 @@ dist-ssr
 
 # IDE/editor specific files
 .vscode/
+
+# Temporary files
+*.test
+*.out
+*.exe
+*.dll
+*.so
+*.dylib
+coverage.*
+
+# OS X specific files
+.DS_Store
