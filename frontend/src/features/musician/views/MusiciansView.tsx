@@ -24,6 +24,7 @@ import { getDownloadConcertRequest } from "@/features/musician/mappers/get-downl
 import { getDownloadAllSongsRequest } from "@/features/musician/mappers/get-download-all-songs-request";
 import { filterConcertsByTimespan } from "@/features/musician/lib/filter-concerts-by-timespan";
 import { MusiciansViewTitle } from "@/features/musician/components/MusiciansViewTitle";
+import type { SongSelection } from "@/types/song-selection";
 
 const log = createLogger("MusiciansView");
 
@@ -47,7 +48,6 @@ export function MusiciansView() {
     selectedInstrument !== null && selectedInstrument !== oddPartsValue;
   const includeUnconnectedParts = selectedInstrument === oddPartsValue;
 
-  const songSelected = selectedSongId !== null;
   const partsSelected = instrumentSelected || includeUnconnectedParts;
 
   const filters: SongFilters = {
@@ -99,6 +99,13 @@ export function MusiciansView() {
     (c) => c.key == selectedConcertKey,
   );
   const selectedSong = allSongs.find((song) => song.id === selectedSongId);
+
+  const songSelection: SongSelection =
+  selectedSongId !== null
+    ? { status: "not-selected" }
+    : selectedSong === undefined
+      ? { status: "not-found" }
+      : { status: "selected", song: selectedSong };
 
   function handlePreview(file: FileMetadata, title: string) {
     setPreview({ file, title });
@@ -210,11 +217,10 @@ export function MusiciansView() {
           <Separator className={"max-w-4xl mb-3"}/>
 
           <SheetMusicSection
-            songSelected={songSelected}
+            songSelection={songSelection}
             partsSelected={partsSelected}
             songs={filteredSongs}
             selectedConcertDetails={selectedConcertDetails}
-            selectedSong={selectedSong}
             isDownloading={isDownloading}
             onDownload={handleDownloadFile}
             onPreview={handlePreview}

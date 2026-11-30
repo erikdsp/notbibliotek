@@ -8,13 +8,13 @@ import {
   getSetlistHeaderData,
   getSongHeaderData,
 } from "@/features/musician/lib/get-header-data";
+import type { SongSelection } from "@/types/song-selection";
 
 type SheetMusicSectionProps = {
-  songSelected: boolean;
+  songSelection: SongSelection
   partsSelected: boolean;
   songs: SongResponse[];
   selectedConcertDetails: ConcertDetailedResponse | undefined;
-  selectedSong: SongResponse | undefined;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
   onPreview: (file: FileMetadata, title: string) => void;
@@ -22,22 +22,21 @@ type SheetMusicSectionProps = {
 };
 
 export function SheetMusicSection({
-  songSelected,
+  songSelection,
   partsSelected,
   songs,
   selectedConcertDetails,
-  selectedSong,
   isDownloading,
   onDownload,
   onPreview,
   onDownloadAll,
 }: SheetMusicSectionProps) {
-  if (songSelected && selectedSong === undefined) {
+  if (songSelection.status === "not-found") {
     return <p role="alert">Selected song could not be found.</p>;
   }
 
-  const headerData = selectedSong
-    ? getSongHeaderData({ selectedSong })
+  const headerData = songSelection.status === "selected"
+    ? getSongHeaderData({ selectedSong: songSelection.song })
     : getSetlistHeaderData({ partsSelected, selectedConcertDetails });
 
   return (
@@ -51,9 +50,9 @@ export function SheetMusicSection({
           onDownloadAll={onDownloadAll}
         />
 
-        {songSelected ? (
+        {songSelection.status === "selected" ? (
           <SongList
-            selectedSong={selectedSong}
+            selectedSong={songSelection.song}
             isDownloading={isDownloading}
             onDownload={onDownload}
             onPreview={onPreview}

@@ -9,7 +9,7 @@ import {
 import { getCurrentVersion } from "@/features/musician/lib/get-current-version";
 
 type SongListProps = {
-  selectedSong: SongResponse | undefined;
+  selectedSong: SongResponse;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
   onPreview: (file: FileMetadata, title: string) => void;
