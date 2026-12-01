@@ -63,7 +63,7 @@ export async function apiRequest<T>(
     }
 
     if (responseParser !== undefined) {
-      return responseParser(response);
+      return await responseParser(response);
     }
 
     return (await response.json()) as T;
