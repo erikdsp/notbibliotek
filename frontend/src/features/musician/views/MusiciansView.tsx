@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { useSongs } from "@/hooks/use-songs";
 import { useConcerts } from "@/hooks/use-concerts";
-import { useInstruments } from "@/hooks/use-instruments";
 import { useDownloadFile } from "@/hooks/use-download-file";
 import { useDownloadConcert } from "@/hooks/use-download-concert";
 import { useDownloadSong } from "@/hooks/use-download-song";
@@ -82,12 +81,6 @@ export function MusiciansView() {
     selectedConcertKey,
   });
 
-  const {
-    data: instruments = [],
-    isLoading: instrumentsIsLoading,
-    isError: instrumentsIsError,
-  } = useInstruments();
-
   const selectedConcertDetails = concerts.find(
     (c) => c.key == selectedConcertKey,
   );
@@ -165,12 +158,7 @@ export function MusiciansView() {
     }
   }
 
-  if (
-    songsIsLoading ||
-    allSongsIsLoading ||
-    concertsIsLoading ||
-    instrumentsIsLoading
-  ) {
+  if (songsIsLoading || allSongsIsLoading || concertsIsLoading) {
     return <div>Loading...</div>;
   }
 
@@ -180,10 +168,6 @@ export function MusiciansView() {
 
   if (concertsIsError) {
     return <div>Failed to load concerts.</div>;
-  }
-
-  if (instrumentsIsError) {
-    return <div>Failed to load instruments.</div>;
   }
 
   return (
@@ -196,7 +180,6 @@ export function MusiciansView() {
 
           <SheetMusicFilters
             concerts={filteredConcerts}
-            instruments={instruments}
             songs={allSongs}
             selectedConcertKey={selectedConcertKey}
             onConcertChange={handleSelectConcert}

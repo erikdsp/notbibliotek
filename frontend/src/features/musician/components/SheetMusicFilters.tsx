@@ -1,6 +1,5 @@
 import type {
   ConcertDetailedResponse,
-  Instrument,
   SongResponse,
 } from "@/core/types";
 import {
@@ -15,10 +14,10 @@ import { createInstrumentOptions } from "@/features/musician/lib/create-instrume
 import { createConcertOptions } from "@/features/musician/lib/create-concert-options";
 import { createSongOptions } from "@/features/musician/lib/create-song-options";
 import { concertTimespanOptions } from "@/features/musician/constants/concert-timespan-options";
+import { useInstruments } from "@/hooks";
 
 type SheetMusicFilterProps = {
   concerts: ConcertDetailedResponse[];
-  instruments: Instrument[];
   songs: SongResponse[];
 
   selectedConcertKey: string | null;
@@ -39,7 +38,6 @@ type SheetMusicFilterProps = {
 
 export function SheetMusicFilters({
   concerts,
-  instruments,
   songs,
   selectedConcertKey,
   onConcertChange,
@@ -52,14 +50,33 @@ export function SheetMusicFilters({
   moreOptionsOpen,
   onMoreOptionsOpenChange,
 }: SheetMusicFilterProps) {
+  const {
+    data: instruments = [],
+    isLoading: instrumentsIsLoading,
+    isError: instrumentsIsError,
+  } = useInstruments();
+
+  if (instrumentsIsLoading) {
+    return <div>Loading instruments...</div>;
+  }
+
+  if (instrumentsIsError) {
+    return <div>Failed to load instruments.</div>;
+  }
+
   const instrumentOptions = createInstrumentOptions(instruments);
   const concertOptions = createConcertOptions(concerts);
   const songOptions = createSongOptions(songs);
 
-  const columns = "md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_7rem]";
+  const columns =
+    "md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_7rem]";
 
   return (
-    <Collapsible open={moreOptionsOpen} onOpenChange={onMoreOptionsOpenChange} className="w-full max-w-4xl px-2 lg:px-6" >
+    <Collapsible
+      open={moreOptionsOpen}
+      onOpenChange={onMoreOptionsOpenChange}
+      className="w-full max-w-4xl px-2 lg:px-6"
+    >
       <div className={`grid grid-cols-1 mb-2 gap-4 lg:gap-x-10 ${columns}`}>
         <div className="flex flex-col gap-2">
           <div>Instrument</div>
@@ -124,7 +141,9 @@ export function SheetMusicFilters({
           </div>
 
           <div className="flex flex-col gap-2">
-            <div>Timespan <span className="text-sm">(Past Concerts)</span> </div>
+            <div>
+              Timespan <span className="text-sm">(Past Concerts)</span>{" "}
+            </div>
             <div>
               <GroupedSelect
                 options={concertTimespanOptions}
