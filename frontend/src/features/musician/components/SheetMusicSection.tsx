@@ -1,4 +1,4 @@
-import type { ConcertDetailedResponse, SongResponse } from "@/core/types";
+import type { ConcertDetailedResponse } from "@/core/types";
 import type { FileMetadata } from "@/core/types/file";
 import { SetlistList } from "@/features/musician/components/SetlistList";
 import { SetlistTable } from "@/features/musician/components/SetlistTable";
@@ -8,12 +8,14 @@ import {
   getSetlistHeaderData,
   getSongHeaderData,
 } from "@/features/musician/lib/get-header-data";
+import { useSongs } from "@/hooks";
+import type { SongFilters } from "@/services/songs-service";
 import type { SongSelection } from "@/types/song-selection";
 
 type SheetMusicSectionProps = {
-  songSelection: SongSelection
+  songSelection: SongSelection;
   partsSelected: boolean;
-  songs: SongResponse[];
+  filters: SongFilters;
   selectedConcertDetails: ConcertDetailedResponse | undefined;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
@@ -24,20 +26,35 @@ type SheetMusicSectionProps = {
 export function SheetMusicSection({
   songSelection,
   partsSelected,
-  songs,
+  filters,
   selectedConcertDetails,
   isDownloading,
   onDownload,
   onPreview,
   onDownloadAll,
 }: SheetMusicSectionProps) {
+  const {
+    data: songs = [],
+    isLoading: songsIsLoading,
+    isError: songsIsError,
+  } = useSongs(filters);
+
   if (songSelection.status === "not-found") {
     return <p role="alert">Selected song could not be found.</p>;
   }
 
-  const headerData = songSelection.status === "selected"
-    ? getSongHeaderData({ selectedSong: songSelection.song })
-    : getSetlistHeaderData({ partsSelected, selectedConcertDetails });
+  if (songsIsLoading) {
+    return <div>Loading songs...</div>;
+  }
+
+  if (songsIsError) {
+    return <div>Failed to load songs.</div>;
+  }
+
+  const headerData =
+    songSelection.status === "selected"
+      ? getSongHeaderData({ selectedSong: songSelection.song })
+      : getSetlistHeaderData({ partsSelected, selectedConcertDetails });
 
   return (
     <section

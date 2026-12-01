@@ -61,13 +61,7 @@ export function MusiciansView() {
     isError: allSongsIsError,
   } = useSongs();
 
-  const {
-    data: filteredSongs = [],
-    isLoading: songsIsLoading,
-    isError: songsIsError,
-  } = useSongs(filters);
-
-  log.debug("song filters: ", filters, "filteredSongs: ", filteredSongs);
+  log.debug("song filters: ", filters, "allSongs: ", allSongs);
 
   const {
     data: concerts = [],
@@ -158,11 +152,11 @@ export function MusiciansView() {
     }
   }
 
-  if (songsIsLoading || allSongsIsLoading || concertsIsLoading) {
+  if (allSongsIsLoading || concertsIsLoading) {
     return <div>Loading...</div>;
   }
 
-  if (songsIsError || allSongsIsError) {
+  if (allSongsIsError) {
     return <div>Failed to load songs.</div>;
   }
 
@@ -198,7 +192,7 @@ export function MusiciansView() {
           <SheetMusicSection
             songSelection={songSelection}
             partsSelected={partsSelected}
-            songs={filteredSongs}
+            filters={filters}
             selectedConcertDetails={selectedConcertDetails}
             isDownloading={isDownloading}
             onDownload={handleDownloadFile}
