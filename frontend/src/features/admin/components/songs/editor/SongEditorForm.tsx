@@ -21,7 +21,6 @@ import {
   useCreateSong,
   useCreateSongVersion,
   usePartInstruments,
-  usePdfPreview,
   usePublishSongVersion,
 } from "@/hooks";
 import { saveSongDraft } from "@/features/admin/services";
@@ -92,13 +91,6 @@ export function SongEditorForm({
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
-  const previewFileId = preview?.type === "saved" ? preview.fileId : undefined;
-
-  const {
-    data: savedPreviewFile,
-    isFetching: previewIsLoading,
-    error: previewError,
-  } = usePdfPreview(previewFileId);
   const {
     data: partInstruments,
     isPending: instrumentsPending,
@@ -119,9 +111,6 @@ export function SongEditorForm({
   const createSongVersionMutation = useCreateSongVersion();
   const duplicateSongVersionMutation = useDuplicateSongVersion();
   const publishSongVersionMutation = usePublishSongVersion();
-
-  const previewFile =
-    preview?.type === "local" ? preview.file : (savedPreviewFile ?? null);
 
   const originalScore = makeEditableScore(song, versionId);
 
@@ -396,6 +385,10 @@ export function SongEditorForm({
       setPreview({ type: "saved", fileId, title });
     }
   }
+
+  function handleClosePreview() {
+  setPreview(null);
+}
 
   function handleRemoveScore() {
     if (versionId === null) return;
@@ -679,14 +672,8 @@ export function SongEditorForm({
       />
 
       <PdfPreviewDialog
-        open={preview !== null}
-        onOpenChange={(open) => {
-          if (!open) setPreview(null);
-        }}
-        file={previewFile}
-        title={preview?.title}
-        isLoading={previewIsLoading}
-        error={previewError}
+        preview={preview}
+        onClose={handleClosePreview}
       />
 
       <SaveDraftErrorDialog

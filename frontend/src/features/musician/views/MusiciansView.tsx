@@ -4,14 +4,13 @@ import { useSongs } from "@/hooks/use-songs";
 import { useConcerts } from "@/hooks/use-concerts";
 import { useInstruments } from "@/hooks/use-instruments";
 import { useDownloadFile } from "@/hooks/use-download-file";
-import { usePdfPreview } from "@/hooks/use-pdf-preview";
 import { useDownloadConcert } from "@/hooks/use-download-concert";
 import { useDownloadSong } from "@/hooks/use-download-song";
 import { useDownloadAllSongs } from "@/hooks/use-download-all-songs";
 
 import type { SongFilters } from "@/services/songs-service";
 import type { FileMetadata } from "@/core/types/file";
-import { resetValue } from "@/types";
+import { resetValue, type Preview } from "@/types";
 import { oddPartsValue } from "@/features/musician/constants/select-options";
 
 import { Separator } from "@/components/ui/separator";
@@ -41,10 +40,7 @@ export function MusiciansView() {
     concertTimespanValues.oneMonth,
   );
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
-  const [preview, setPreview] = useState<{
-    file: FileMetadata;
-    title: string;
-  } | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
 
   const concertSelected = selectedConcertKey !== null;
   const instrumentSelected =
@@ -92,12 +88,6 @@ export function MusiciansView() {
     isError: instrumentsIsError,
   } = useInstruments();
 
-  const {
-    data: previewBlob,
-    isPending: previewIsPending,
-    error: previewError,
-  } = usePdfPreview(preview?.file.id);
-
   const selectedConcertDetails = concerts.find(
     (c) => c.key == selectedConcertKey,
   );
@@ -110,8 +100,12 @@ export function MusiciansView() {
         ? { status: "not-found" }
         : { status: "selected", song: selectedSong };
 
-  function handlePreview(file: FileMetadata, title: string) {
-    setPreview({ file, title });
+  function handlePreview(fileId: string, title: string) {
+    setPreview({ type: "saved", fileId, title });
+  }
+
+  function handleClosePreview() {
+    setPreview(null);
   }
 
   function handleSelectInstrument(instrumentValue: string | null) {
@@ -229,16 +223,7 @@ export function MusiciansView() {
             onDownloadAll={handleDownloadAll}
           />
 
-          <PdfPreviewDialog
-            open={preview !== null}
-            onOpenChange={(open) => {
-              if (!open) setPreview(null);
-            }}
-            file={previewBlob ?? null}
-            title={preview?.title}
-            isLoading={previewIsPending}
-            error={previewError}
-          />
+          <PdfPreviewDialog preview={preview} onClose={handleClosePreview} />
         </section>
       </main>
     </div>

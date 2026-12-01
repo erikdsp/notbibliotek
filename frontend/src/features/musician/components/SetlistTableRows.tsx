@@ -12,7 +12,7 @@ type SetlistTableRowsProps = {
   partsSelected: boolean;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
-  onPreview: (file: FileMetadata, title: string) => void;
+  onPreview: (fileId: string, title: string) => void;
 };
 
 export function SetlistTableRows({
@@ -74,7 +74,7 @@ export function SetlistTableRows({
                     aria-label={`Preview ${part.name}`}
                     onClick={() =>
                       onPreview(
-                        part.file,
+                        part.file.id,
                         previewTitleFromPartNames(part.file.name, part.name),
                       )
                     }

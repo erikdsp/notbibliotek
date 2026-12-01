@@ -17,7 +17,7 @@ type SheetMusicSectionProps = {
   selectedConcertDetails: ConcertDetailedResponse | undefined;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
-  onPreview: (file: FileMetadata, title: string) => void;
+  onPreview: (fileId: string, title: string) => void;
   onDownloadAll: () => void;
 };
 
