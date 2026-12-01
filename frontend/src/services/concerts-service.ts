@@ -10,11 +10,6 @@ import {
 
 const log = createLogger("concerts-service");
 
-/**
- * Fetch concerts from the library
- * @returns Concerts with included songs
- * @throws ApiError if the request fails
- */
 export async function fetchConcerts(): Promise<ConcertDetailedResponse[]> {
   const url = new URL(`${API_BASE_URL}/concerts`);
 
@@ -36,11 +31,6 @@ export async function fetchConcerts(): Promise<ConcertDetailedResponse[]> {
   }
 }
 
-/**
- * Create a concert in the library
- * @returns Created concert
- * @throws ApiError if the request fails
- */
 export async function createConcert(
   name: string,
   key: string,
@@ -50,9 +40,11 @@ export async function createConcert(
 
   try {
     const concert = await apiPost<ConcertResponse>(url.toString(), {
-      name,
-      key,
-      date,
+      body: {
+        name,
+        key,
+        date,
+      },
     });
 
     log.debug("url: ", url.toString(), "raw payload: ", concert);
@@ -70,11 +62,6 @@ export async function createConcert(
   }
 }
 
-/**
- * Update a concert in the library
- * @returns Updated concert
- * @throws ApiError if the request fails
- */
 export async function updateConcert(
   concertId: string,
   name?: string,
@@ -84,8 +71,10 @@ export async function updateConcert(
 
   try {
     const concert = await apiPatch<ConcertResponse>(url.toString(), {
-      name,
-      date,
+      body: {
+        name,
+        date,
+      },
     });
 
     log.debug("url: ", url.toString(), "raw payload: ", concert);
@@ -103,16 +92,11 @@ export async function updateConcert(
   }
 }
 
-/**
- * Delete a concert from the library
- * @returns Promise<void>
- * @throws ApiError if the request fails
- */
 export async function deleteConcert(concertId: string): Promise<void> {
   const url = new URL(`${API_BASE_URL}/concerts/${concertId}`);
 
   try {
-    await apiDelete<void>(url.toString());
+    await apiDelete(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
@@ -156,10 +140,9 @@ export async function fetchConcertFilesAsZip(
   }
 
   try {
-    const file = await apiGet<DownloadedFile>(
-      url.toString(),
-      parseFileResponse,
-    );
+    const file = await apiGet<DownloadedFile>(url.toString(), {
+      responseParser: parseFileResponse,
+    });
 
     return file;
   } catch (error: unknown) {

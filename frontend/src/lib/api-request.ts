@@ -3,40 +3,36 @@ import { createLogger } from "@/utils/logger";
 
 const log = createLogger("apiRequest");
 
-type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-export type ResponseParser<T> = (response: Response) => Promise<T>;
+export function apiRequest(
+  url: string,
+  options: RequestOptionsWithoutResult,
+): Promise<void>;
 
-interface ApiRequestOptions<T> {
-  method?: HttpMethod;
-  body?: unknown;
-  headers?: HeadersInit;
-  parseResponse?: ResponseParser<T>;
-}
+export function apiRequest<T>(
+  url: string,
+  options?: RequestOptionsWithResult<T>,
+): Promise<T>;
 
-/**
- * Generic HTTP request helper.
- *
- * Supports GET, POST, PUT, PATCH, and DELETE requests with optional
- * JSON and multipart/form-data request bodies.
- * Parses JSON responses and returns undefined for empty responses.
- *
- * @template T - Expected response type
- * @param url - The endpoint to send the request to
- * @param options - Request configuration including HTTP method, optional body, and headers
- * @returns Parsed JSON response of type T, or undefined for responses with no content
- * @throws ApiError if the request fails
- */
+export function apiRequest<T>(
+  url: string,
+  options: RequestOptionsWithResult<T> | RequestOptionsWithoutResult,
+): Promise<T | void>;
+
 export async function apiRequest<T>(
   url: string,
-  options: ApiRequestOptions<T> = {},
-): Promise<T> {
-  const { method = "GET", body, headers = {}, parseResponse } = options;
+  options: RequestOptionsWithResult<T> | RequestOptionsWithoutResult = {},
+): Promise<T | void> {
+  const { method = "GET", body, headers = {}, responseParser } = options;
 
   const isFormData = body instanceof FormData;
 
   const requestHeaders = new Headers(headers);
 
-  if (body !== undefined && !isFormData && !requestHeaders.has("Content-Type")) {
+  if (
+    body !== undefined &&
+    !isFormData &&
+    !requestHeaders.has("Content-Type")
+  ) {
     requestHeaders.set("Content-Type", "application/json");
   }
 
@@ -62,17 +58,15 @@ export async function apiRequest<T>(
       );
     }
 
-    if (parseResponse) {
-      return parseResponse(response);
+    if (options.response === "ignore") {
+      return;
     }
 
-    const rawText = await response.text();
-
-    if (rawText.length === 0) {
-      return undefined as T;
+    if (responseParser !== undefined) {
+      return responseParser(response);
     }
 
-    return JSON.parse(rawText) as T;
+    return (await response.json()) as T;
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw error;
@@ -86,3 +80,40 @@ export async function apiRequest<T>(
     );
   }
 }
+
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type ResponseParser<T> = (response: Response) => Promise<T>;
+
+export type RequestBodyOptions = {
+  body?: unknown;
+};
+
+type BaseRequestOptions = RequestBodyOptions & {
+  method?: HttpMethod;
+  headers?: HeadersInit;
+};
+
+export type IgnoreResponseOptions = {
+  response: "ignore";
+  responseParser?: never;
+};
+
+type JsonResponseOptions = {
+  response?: "json";
+  responseParser?: never;
+};
+
+type CustomResponseOptions<T> = {
+  response?: never;
+  responseParser: ResponseParser<T>;
+};
+
+export type ParseResponseOptions<T> =
+  | JsonResponseOptions
+  | CustomResponseOptions<T>;
+
+type RequestOptionsWithResult<T> = BaseRequestOptions & ParseResponseOptions<T>;
+
+type RequestOptionsWithoutResult = BaseRequestOptions & IgnoreResponseOptions;
+

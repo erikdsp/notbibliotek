@@ -1,55 +1,94 @@
-import { apiRequest, type ResponseParser } from "./api-request";
+import {
+  apiRequest,
+  type RequestBodyOptions,
+  type ParseResponseOptions,
+  type IgnoreResponseOptions,
+} from "./api-request";
 
-/**
- * Send a GET request and return the JSON response.
- * @template T - Expected response type
- */
-export const apiGet = <T>(url: string, parseResponse?: ResponseParser<T>) =>
-  apiRequest<T>(url, { parseResponse });
-
-/**
- * Send a POST request with an optional JSON payload.
- * @template T - Expected response type
- */
-export const apiPost = <T>(
+export function apiGet(
   url: string,
-  body?: unknown,
-  parseResponse?: ResponseParser<T>,
-) =>
-  apiRequest<T>(url, {
-    method: "POST",
-    body,
-    parseResponse,
-  });
+  options: IgnoreResponseOptions,
+): Promise<void>;
 
-/**
- * Send a PUT request with an optional JSON payload.
- * @template T - Expected response type
- */
-export const apiPut = <T>(url: string, body?: unknown, parseResponse?: ResponseParser<T>,) =>
-  apiRequest<T>(url, {
-    method: "PUT",
-    body,
-    parseResponse,
-  });
+export function apiGet<T>(
+  url: string,
+  options?: ParseResponseOptions<T>,
+): Promise<T>;
 
-/**
- * Send a PATCH request with an optional JSON payload.
- * @template T - Expected response type
- */
-export const apiPatch = <T>(url: string, body?: unknown, parseResponse?: ResponseParser<T>,) =>
-  apiRequest<T>(url, {
-    method: "PATCH",
-    body,
-    parseResponse,
-  });
+export function apiGet<T>(
+  url: string,
+  options: ParseResponseOptions<T> | IgnoreResponseOptions = {},
+): Promise<T | void> {
+  return apiRequest<T>(url, options);
+}
 
-/**
- * Send a DELETE request.
- * @template T - Expected response type
- */
-export const apiDelete = <T>(url: string, parseResponse?: ResponseParser<T>,) =>
-  apiRequest<T>(url, {
-    method: "DELETE",
-    parseResponse,
-  });
+export function apiPost(
+  url: string,
+  options: RequestBodyOptions & IgnoreResponseOptions,
+): Promise<void>;
+
+export function apiPost<T>(
+  url: string,
+  options?: RequestBodyOptions & ParseResponseOptions<T>,
+): Promise<T>;
+
+export function apiPost<T>(
+  url: string,
+  options: RequestBodyOptions &
+    (ParseResponseOptions<T> | IgnoreResponseOptions) = {},
+): Promise<T | void> {
+  return apiRequest<T>(url, { ...options, method: "POST" });
+}
+
+export function apiPut(
+  url: string,
+  options: RequestBodyOptions & IgnoreResponseOptions,
+): Promise<void>;
+
+export function apiPut<T>(
+  url: string,
+  options?: RequestBodyOptions & ParseResponseOptions<T>,
+): Promise<T>;
+
+export function apiPut<T>(
+  url: string,
+  options: RequestBodyOptions &
+    (ParseResponseOptions<T> | IgnoreResponseOptions) = {},
+): Promise<T | void> {
+  return apiRequest<T>(url, { ...options, method: "PUT" });
+}
+
+export function apiPatch(
+  url: string,
+  options: RequestBodyOptions & IgnoreResponseOptions,
+): Promise<void>;
+
+export function apiPatch<T>(
+  url: string,
+  options?: RequestBodyOptions & ParseResponseOptions<T>,
+): Promise<T>;
+
+export function apiPatch<T>(
+  url: string,
+  options: RequestBodyOptions &
+    (ParseResponseOptions<T> | IgnoreResponseOptions) = {},
+): Promise<T | void> {
+  return apiRequest<T>(url, { ...options, method: "PATCH" });
+}
+
+export function apiDelete(
+  url: string,
+  options: IgnoreResponseOptions,
+): Promise<void>;
+
+export function apiDelete<T>(
+  url: string,
+  options?: ParseResponseOptions<T>,
+): Promise<T>;
+
+export function apiDelete<T>(
+  url: string,
+  options: ParseResponseOptions<T> | IgnoreResponseOptions = {},
+): Promise<T | void> {
+  return apiRequest<T>(url, { ...options, method: "DELETE" });
+}

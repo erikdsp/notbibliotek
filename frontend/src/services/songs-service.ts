@@ -20,11 +20,6 @@ export interface SongFilters {
   include_score?: boolean;
 }
 
-/**
- * Fetch songs from the library
- * @returns Songs with rich version data
- * @throws ApiError if the request fails
- */
 export async function fetchSongs(
   filters: SongFilters = {},
 ): Promise<SongResponse[]> {
@@ -79,11 +74,6 @@ export async function fetchSongs(
   }
 }
 
-/**
- * Fetch a song from the library
- * @returns Song with rich data for all its versions
- * @throws ApiError if the request fails
- */
 export async function fetchSong(songId: string): Promise<SongResponse> {
   const url = new URL(`${API_BASE_URL}/songs/${songId}`);
 
@@ -105,16 +95,11 @@ export async function fetchSong(songId: string): Promise<SongResponse> {
   }
 }
 
-/**
- * Create a song in the library
- * @returns Created song
- * @throws ApiError if the request fails
- */
 export async function createSong(title: string): Promise<Song> {
   const url = new URL(`${API_BASE_URL}/songs`);
 
   try {
-    const song = await apiPost<Song>(url.toString(), { title });
+    const song = await apiPost<Song>(url.toString(), { body: { title } });
 
     log.debug("url: ", url.toString(), "raw payload: ", song);
 
@@ -131,11 +116,6 @@ export async function createSong(title: string): Promise<Song> {
   }
 }
 
-/**
- * Update a song in the library
- * @returns Updated song
- * @throws ApiError if the request fails
- */
 export async function updateSong(
   songId: string,
   title?: string,
@@ -144,7 +124,9 @@ export async function updateSong(
   const url = new URL(`${API_BASE_URL}/songs/${songId}`);
 
   try {
-    const song = await apiPatch<Song>(url.toString(), { title, archived });
+    const song = await apiPatch<Song>(url.toString(), {
+      body: { title, archived },
+    });
 
     log.debug("url: ", url.toString(), "raw payload: ", song);
 
@@ -167,10 +149,9 @@ export async function fetchSongFilesAsZip(
   const url = new URL(`${API_BASE_URL}/songs/${songId}/download`);
 
   try {
-    const file = await apiGet<DownloadedFile>(
-      url.toString(),
-      parseFileResponse,
-    );
+    const file = await apiGet<DownloadedFile>(url.toString(), {
+      responseParser: parseFileResponse,
+    });
 
     return file;
   } catch (error: unknown) {
@@ -215,10 +196,9 @@ export async function fetchAllSongFilesAsZip(
   }
 
   try {
-    const file = await apiGet<DownloadedFile>(
-      url.toString(),
-      parseFileResponse,
-    );
+    const file = await apiGet<DownloadedFile>(url.toString(), {
+      responseParser: parseFileResponse,
+    });
 
     return file;
   } catch (error: unknown) {
