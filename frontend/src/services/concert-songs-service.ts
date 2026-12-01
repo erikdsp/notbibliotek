@@ -2,21 +2,14 @@ import { apiDelete, apiPost } from "@/lib";
 import { ApiError } from "@/errors";
 import { API_BASE_URL } from "@/config";
 
-/**
- * Create concert song connection in the library
- * @returns void
- * @throws ApiError if the request fails
- */
 export async function createConcertSongConnection(
   concertId: string,
   songId: string,
 ): Promise<void> {
-  const url = new URL(
-    `${API_BASE_URL}/concerts/${concertId}/songs/${songId}`,
-  );
+  const url = new URL(`${API_BASE_URL}/concerts/${concertId}/songs/${songId}`);
 
   try {
-    await apiPost<void>(url.toString());
+    await apiPost(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
@@ -29,21 +22,14 @@ export async function createConcertSongConnection(
   }
 }
 
-/**
- * Delete concert song connection from the library
- * @returns void
- * @throws ApiError if the request fails
- */
 export async function deleteConcertSongConnection(
   concertId: string,
   songId: string,
 ): Promise<void> {
-  const url = new URL(
-    `${API_BASE_URL}/concerts/${concertId}/songs/${songId}`,
-  );
+  const url = new URL(`${API_BASE_URL}/concerts/${concertId}/songs/${songId}`);
 
   try {
-    await apiDelete<void>(url.toString());
+    await apiDelete(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(

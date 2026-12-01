@@ -1,10 +1,22 @@
-import type { SongResponse } from "@/core/types";
+import type { PublishedVersion, SongResponse } from "@/core/types";
 
-export function getCurrentVersion(song: SongResponse | undefined) {
-  if (song === undefined) {
+export function getCurrentVersion(
+  song: SongResponse,
+): PublishedVersion | undefined {
+  if (song.current_version_id === null) {
     return undefined;
   }
-  return song.versions.find(
+
+  const version = song.versions.find(
     (version) => version.song_version_id === song.current_version_id,
   );
+
+  if (version === undefined || version.published_at === null) {
+    return undefined;
+  }
+
+  return {
+    ...version,
+    published_at: version.published_at,
+  };
 }

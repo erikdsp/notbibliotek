@@ -9,10 +9,10 @@ import {
 import { getCurrentVersion } from "@/features/musician/lib/get-current-version";
 
 type SongListProps = {
-  selectedSong: SongResponse | undefined;
+  selectedSong: SongResponse;
   isDownloading: boolean;
   onDownload: (file: FileMetadata) => void;
-  onPreview: (file: FileMetadata, title: string) => void;
+  onPreview: (fileId: string, title: string) => void;
 };
 
 export function SongList({
@@ -44,7 +44,7 @@ export function SongList({
               aria-label="Preview score"
               onClick={() =>
                 onPreview(
-                  score.file,
+                  score.file.id,
                   previewTitleFromScoreName(score.file.name),
                 )
               }
@@ -92,7 +92,7 @@ export function SongList({
                 aria-label={`Preview ${part.name}`}
                 onClick={() =>
                   onPreview(
-                    part.file,
+                    part.file.id,
                     previewTitleFromPartNames(part.file.name, part.name),
                   )
                 }

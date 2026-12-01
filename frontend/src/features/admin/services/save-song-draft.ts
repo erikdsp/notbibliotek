@@ -1,4 +1,4 @@
-import { nameToKey } from "@/features/admin/lib/name-to-key";
+import { nameToKey } from "@/features/admin/lib";
 import type { EditablePart, EditableScore } from "@/features/admin/types";
 import {
   createPartInstrumentConnection,

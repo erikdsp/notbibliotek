@@ -16,12 +16,10 @@ import type {
   PendingPartUpload,
   FileConflict,
 } from "@/features/admin/types";
-import { makeEditableScore, makeEditableParts } from "@/features/admin/mappers";
 import {
   useCreateSong,
   useCreateSongVersion,
   usePartInstruments,
-  usePdfPreview,
   usePublishSongVersion,
 } from "@/hooks";
 import { saveSongDraft } from "@/features/admin/services";
@@ -41,12 +39,14 @@ import {
 } from "@/features/admin/components/songs/editor/dialogs";
 import { UnsavedChangesOnCloseDialog } from "@/features/admin/components/shared/dialogs";
 import {
-  initialVersionId,
+  getInitialVersionId,
   partsHaveChanged,
   refetchSongQueries,
   validateSongDraft,
   separatePartFileConflicts,
-  createEditablePart,
+  createEditablePartFromFile,
+  createEditablePartsFromSong,
+  createEditableScoreFromSong,
   replaceConflictingPartFiles,
   createVersionOptions,
 } from "@/features/admin/lib";
@@ -79,7 +79,7 @@ export function SongEditorForm({
   const [title, setTitle] = useState(song?.title ?? "");
   const [createdSongId, setCreatedSongId] = useState<string | null>(null);
   const [versionId, setVersionId] = useState<string | null>(() =>
-    initialVersionId(song),
+    getInitialVersionId(song),
   );
   const [editedScore, setEditedScore] = useState<ScoreEdits | null>(null);
   const [editedParts, setEditedParts] = useState<PartsEdits | null>(null);
@@ -92,13 +92,6 @@ export function SongEditorForm({
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
-  const previewFileId = preview?.type === "saved" ? preview.fileId : null;
-
-  const {
-    data: savedPreviewFile,
-    isFetching: previewIsLoading,
-    error: previewError,
-  } = usePdfPreview(previewFileId);
   const {
     data: partInstruments,
     isPending: instrumentsPending,
@@ -120,17 +113,14 @@ export function SongEditorForm({
   const duplicateSongVersionMutation = useDuplicateSongVersion();
   const publishSongVersionMutation = usePublishSongVersion();
 
-  const previewFile =
-    preview?.type === "local" ? preview.file : (savedPreviewFile ?? null);
-
-  const originalScore = makeEditableScore(song, versionId);
+  const originalScore = createEditableScoreFromSong(song, versionId);
 
   const score =
     editedScore?.versionId === versionId ? editedScore.score : originalScore;
 
   const originalParts =
     partInstruments !== undefined
-      ? makeEditableParts(song, versionId, partInstruments)
+      ? createEditablePartsFromSong(song, versionId, partInstruments)
       : null;
 
   const parts =
@@ -268,7 +258,7 @@ export function SongEditorForm({
     );
 
     const newParts = filesToAdd.map((file) =>
-      createEditablePart(file, instruments),
+      createEditablePartFromFile(file, instruments),
     );
 
     if (newParts.length > 0) {
@@ -395,6 +385,10 @@ export function SongEditorForm({
     if (fileId !== null) {
       setPreview({ type: "saved", fileId, title });
     }
+  }
+
+  function handleClosePreview() {
+    setPreview(null);
   }
 
   function handleRemoveScore() {
@@ -678,16 +672,7 @@ export function SongEditorForm({
         }}
       />
 
-      <PdfPreviewDialog
-        open={preview !== null}
-        onOpenChange={(open) => {
-          if (!open) setPreview(null);
-        }}
-        file={previewFile}
-        title={preview?.title}
-        isLoading={previewIsLoading}
-        error={previewError}
-      />
+      <PdfPreviewDialog preview={preview} onClose={handleClosePreview} />
 
       <SaveDraftErrorDialog
         open={saveErrorOpen}

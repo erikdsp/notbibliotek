@@ -5,38 +5,40 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { Preview } from "@/types";
+import { usePdfPreview } from "@/hooks";
 
 type PdfPreviewDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  file: Blob | null;
-  title?: string;
-  isLoading: boolean;
-  error: Error | null;
+  preview: Preview | null;
+  onClose: () => void;
 };
 
 export function PdfPreviewDialog({
-  open,
-  onOpenChange,
-  file,
-  title,
-  isLoading,
-  error,
+  preview,
+  onClose,
 }: PdfPreviewDialogProps) {
+  const open = preview !== null;
+
+  function handleOpenChange(open: boolean) {
+    if (!open) {
+      onClose();
+    }
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex h-[95vh] w-[95vw] sm:max-w-none flex-col">
         <DialogHeader>
-          <DialogTitle>{title ?? "PDF Preview"}</DialogTitle>
+          <DialogTitle>{preview?.title ?? "PDF Preview"}</DialogTitle>
         </DialogHeader>
 
-        {isLoading ? (
-          <p>Loading PDF...</p>
-        ) : error ? (
-          <p>Failed to load PDF: {error.message}</p>
-        ) : file ? (
-          <PdfViewer file={file} />
-        ) : null}
+        {preview !== null && (
+          preview.type === "local" ? (
+            <PdfViewer file={preview.file} />
+          ) : (
+            <SavedPdfPreview fileId={preview.fileId} />
+          )
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -65,4 +67,18 @@ function PdfViewer({ file }: { file: Blob }) {
       className="min-h-0 w-full flex-1"
     />
   );
+}
+
+function SavedPdfPreview({ fileId }: { fileId: string }) {
+  const { data, isPending, isError, error } = usePdfPreview(fileId);
+
+  if (isPending) {
+    return <p>Loading PDF...</p>;
+  }
+
+  if (isError) {
+    return <p>Failed to load PDF: {error.message}</p>;
+  }
+
+  return <PdfViewer file={data} />;
 }

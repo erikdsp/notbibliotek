@@ -14,7 +14,7 @@ import type { EditableInstrument } from "@/features/admin/types/instrument-edito
 import type { Instrument } from "@/core/types";
 import { useCreateInstrument, useUpdateInstrument } from "@/hooks";
 import { createLogger } from "@/utils/logger";
-import { nameToKey } from "@/features/admin/lib/name-to-key";
+import { nameToKey } from "@/features/admin/lib";
 import { DuplicateInstrumentDialog } from "@/features/admin/components/instruments/DuplicateInstrumentDialog";
 import { UnsavedChangesOnCloseDialog } from "@/features/admin/components/shared/dialogs";
 

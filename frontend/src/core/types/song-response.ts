@@ -16,6 +16,10 @@ export type Version = {
   parts: VersionPart[];
 };
 
+export type PublishedVersion = Version & {
+  published_at: string;
+};
+
 export type VersionScore = {
   id: string;
   file: FileMetadata

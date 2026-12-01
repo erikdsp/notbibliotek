@@ -13,10 +13,10 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import type { ConcertDetailedResponse, Song } from "@/core/types";
 import { createLogger } from "@/utils/logger";
 import type { EditableConcert } from "@/features/admin/types/concert-editor-types";
-import { makeEditableConcert } from "@/features/admin/mappers/make-editable-concert";
+
 import { useCreateConcert, useUpdateConcert } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
-import { nameToKey } from "@/features/admin/lib/name-to-key";
+import { nameToKey, createEditableConcert } from "@/features/admin/lib";
 import { AddConcertSongPopover } from "@/features/admin/components/concerts/AddConcertSongPopover";
 import { SelectedConcertSongs } from "@/features/admin/components/concerts/SelectedConcertSongs";
 import { saveSongConnections } from "@/features/admin/services";
@@ -39,14 +39,12 @@ export function ConcertEditor({
   songs,
   concerts,
 }: ConcertEditorProps) {
-  const [editedConcert, setEditedConcert] = useState<EditableConcert>(
-    makeEditableConcert(editingConcert),
-  );
+  const originalConcert = createEditableConcert(editingConcert);
+  const [editedConcert, setEditedConcert] =
+    useState<EditableConcert>(originalConcert);
   const [confirmClose, setConfirmClose] = useState(false);
   const isEditing = editingConcert !== null;
   const concertKeys = new Set(concerts.map((c) => c.key));
-
-  const originalConcert = makeEditableConcert(editingConcert);
 
   const originalSongIds = new Set(originalConcert.song_ids);
   const currentSongIds = new Set(editedConcert.song_ids);

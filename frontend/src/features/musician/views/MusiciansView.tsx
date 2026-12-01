@@ -2,16 +2,14 @@ import { useState } from "react";
 
 import { useSongs } from "@/hooks/use-songs";
 import { useConcerts } from "@/hooks/use-concerts";
-import { useInstruments } from "@/hooks/use-instruments";
 import { useDownloadFile } from "@/hooks/use-download-file";
-import { usePdfPreview } from "@/hooks/use-pdf-preview";
 import { useDownloadConcert } from "@/hooks/use-download-concert";
 import { useDownloadSong } from "@/hooks/use-download-song";
 import { useDownloadAllSongs } from "@/hooks/use-download-all-songs";
 
 import type { SongFilters } from "@/services/songs-service";
 import type { FileMetadata } from "@/core/types/file";
-import { resetValue } from "@/types";
+import { resetValue, type Preview } from "@/types";
 import { oddPartsValue } from "@/features/musician/constants/select-options";
 
 import { Separator } from "@/components/ui/separator";
@@ -24,6 +22,8 @@ import { getDownloadConcertRequest } from "@/features/musician/mappers/get-downl
 import { getDownloadAllSongsRequest } from "@/features/musician/mappers/get-download-all-songs-request";
 import { filterConcertsByTimespan } from "@/features/musician/lib/filter-concerts-by-timespan";
 import { MusiciansViewTitle } from "@/features/musician/components/MusiciansViewTitle";
+import type { SongSelection } from "@/types/song-selection";
+import { concertTimespanValues } from "@/features/musician/constants/concert-timespan-options";
 
 const log = createLogger("MusiciansView");
 
@@ -35,19 +35,17 @@ export function MusiciansView() {
     null,
   );
   const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
-  const [selectedTimespan, setSelectedTimespan] = useState<string | null>("1");
+  const [selectedTimespan, setSelectedTimespan] = useState<string | null>(
+    concertTimespanValues.oneMonth,
+  );
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
-  const [preview, setPreview] = useState<{
-    file: FileMetadata;
-    title: string;
-  } | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
 
   const concertSelected = selectedConcertKey !== null;
   const instrumentSelected =
     selectedInstrument !== null && selectedInstrument !== oddPartsValue;
   const includeUnconnectedParts = selectedInstrument === oddPartsValue;
 
-  const songSelected = selectedSongId !== null;
   const partsSelected = instrumentSelected || includeUnconnectedParts;
 
   const filters: SongFilters = {
@@ -63,13 +61,7 @@ export function MusiciansView() {
     isError: allSongsIsError,
   } = useSongs();
 
-  const {
-    data: filteredSongs = [],
-    isLoading: songsIsLoading,
-    isError: songsIsError,
-  } = useSongs(filters);
-
-  log.debug("song filters: ", filters, "filteredSongs: ", filteredSongs);
+  log.debug("song filters: ", filters, "allSongs: ", allSongs);
 
   const {
     data: concerts = [],
@@ -83,25 +75,24 @@ export function MusiciansView() {
     selectedConcertKey,
   });
 
-  const {
-    data: instruments = [],
-    isLoading: instrumentsIsLoading,
-    isError: instrumentsIsError,
-  } = useInstruments();
-
-  const {
-    data: previewBlob,
-    isPending: previewIsPending,
-    error: previewError,
-  } = usePdfPreview(preview?.file.id ?? null);
-
   const selectedConcertDetails = concerts.find(
     (c) => c.key == selectedConcertKey,
   );
   const selectedSong = allSongs.find((song) => song.id === selectedSongId);
 
-  function handlePreview(file: FileMetadata, title: string) {
-    setPreview({ file, title });
+  const songSelection: SongSelection =
+    selectedSongId === null
+      ? { status: "not-selected" }
+      : selectedSong === undefined
+        ? { status: "not-found" }
+        : { status: "selected", song: selectedSong };
+
+  function handlePreview(fileId: string, title: string) {
+    setPreview({ type: "saved", fileId, title });
+  }
+
+  function handleClosePreview() {
+    setPreview(null);
   }
 
   function handleSelectInstrument(instrumentValue: string | null) {
@@ -161,16 +152,11 @@ export function MusiciansView() {
     }
   }
 
-  if (
-    songsIsLoading ||
-    allSongsIsLoading ||
-    concertsIsLoading ||
-    instrumentsIsLoading
-  ) {
+  if (allSongsIsLoading || concertsIsLoading) {
     return <div>Loading...</div>;
   }
 
-  if (songsIsError || allSongsIsError) {
+  if (allSongsIsError) {
     return <div>Failed to load songs.</div>;
   }
 
@@ -178,22 +164,16 @@ export function MusiciansView() {
     return <div>Failed to load concerts.</div>;
   }
 
-  if (instrumentsIsError) {
-    return <div>Failed to load instruments.</div>;
-  }
-
   return (
     <div className="min-h-screen flex flex-col">
       <main className="w-full max-w-5xl mx-auto flex-1 px-3 lg:px-6 py-6 pb-16 bg-background">
         <section className="flex flex-1 flex-col items-center justify-center gap-4 md:px-3 lg:gap-6 lg:p-0">
-
           <MusiciansViewTitle />
 
-          <Separator className={"max-w-4xl"}/>
+          <Separator className={"max-w-4xl"} />
 
           <SheetMusicFilters
             concerts={filteredConcerts}
-            instruments={instruments}
             songs={allSongs}
             selectedConcertKey={selectedConcertKey}
             onConcertChange={handleSelectConcert}
@@ -207,30 +187,20 @@ export function MusiciansView() {
             onMoreOptionsOpenChange={setMoreOptionsOpen}
           />
 
-          <Separator className={"max-w-4xl mb-3"}/>
+          <Separator className={"max-w-4xl mb-3"} />
 
           <SheetMusicSection
-            songSelected={songSelected}
+            songSelection={songSelection}
             partsSelected={partsSelected}
-            songs={filteredSongs}
+            filters={filters}
             selectedConcertDetails={selectedConcertDetails}
-            selectedSong={selectedSong}
             isDownloading={isDownloading}
             onDownload={handleDownloadFile}
             onPreview={handlePreview}
             onDownloadAll={handleDownloadAll}
           />
 
-          <PdfPreviewDialog
-            open={preview !== null}
-            onOpenChange={(open) => {
-              if (!open) setPreview(null);
-            }}
-            file={previewBlob ?? null}
-            title={preview?.title}
-            isLoading={previewIsPending}
-            error={previewError}
-          />
+          <PdfPreviewDialog preview={preview} onClose={handleClosePreview} />
         </section>
       </main>
     </div>

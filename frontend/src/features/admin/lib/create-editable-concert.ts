@@ -1,17 +1,11 @@
 import type { ConcertDetailedResponse } from "@/core/types";
 import type { EditableConcert } from "@/features/admin/types/concert-editor-types";
 
-export function makeEditableConcert(
+export function createEditableConcert(
   concert: ConcertDetailedResponse | null,
 ): EditableConcert {
   if (concert === null) {
-    return {
-      id: null,
-      key: "",
-      name: "",
-      date: "",
-      song_ids: [],
-    };
+    return createEmptyEditableConcert();
   }
 
   return {
@@ -20,5 +14,15 @@ export function makeEditableConcert(
     name: concert.name,
     date: concert.date,
     song_ids: concert.songs.map((s) => s.id),
+  };
+}
+
+function createEmptyEditableConcert(): EditableConcert {
+  return {
+    id: null,
+    key: "",
+    name: "",
+    date: "",
+    song_ids: [],
   };
 }

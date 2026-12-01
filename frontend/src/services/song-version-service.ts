@@ -10,12 +10,6 @@ import type { SongVersion } from "@/core/types";
 
 const log = createLogger("songVersionService");
 
-
-/**
- * Create a song version
- * @returns Created song version
- * @throws ApiError if the request fails
- */
 export async function createSongVersion(songId: string): Promise<SongVersion> {
   const url = new URL(`${API_BASE_URL}/songs/${songId}/versions`);
 
@@ -37,12 +31,6 @@ export async function createSongVersion(songId: string): Promise<SongVersion> {
   }
 }
 
-
-/**
- * Post score to the library
- * @returns Promise<ScoreResponse>
- * @throws ApiError if the request fails
- */
 export async function uploadScore(
   songId: string,
   versionId: string,
@@ -56,7 +44,9 @@ export async function uploadScore(
     const formData = new FormData();
     formData.append("file", file);
 
-    const score = await apiPost<ScoreResponse>(url.toString(), formData);
+    const score = await apiPost<ScoreResponse>(url.toString(), {
+      body: formData,
+    });
 
     log.debug("raw payload: ", score);
 
@@ -73,11 +63,6 @@ export async function uploadScore(
   }
 }
 
-/**
- * Update score in the library
- * @returns Promise<ScoreResponse>
- * @throws ApiError if the request fails
- */
 export async function updateScore(
   songId: string,
   versionId: string,
@@ -91,7 +76,9 @@ export async function updateScore(
     const formData = new FormData();
     formData.append("file", file);
 
-    const score = await apiPut<ScoreResponse>(url.toString(), formData);
+    const score = await apiPut<ScoreResponse>(url.toString(), {
+      body: formData,
+    });
 
     log.debug("raw payload: ", score);
 
@@ -108,11 +95,6 @@ export async function updateScore(
   }
 }
 
-/**
- * Delete score from the library
- * @returns void
- * @throws ApiError if the request fails
- */
 export async function deleteScore(
   songId: string,
   versionId: string,
@@ -122,7 +104,7 @@ export async function deleteScore(
   );
 
   try {
-    await apiDelete<void>(url.toString());
+    await apiDelete(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
@@ -135,11 +117,6 @@ export async function deleteScore(
   }
 }
 
-/**
- * Post part to the library
- * @returns Promise<PartResponse>
- * @throws ApiError if the request fails
- */
 export async function uploadPart(
   songId: string,
   versionId: string,
@@ -157,7 +134,9 @@ export async function uploadPart(
     formData.append("key", key);
     formData.append("file", file);
 
-    const part = await apiPost<PartResponse>(url.toString(), formData);
+    const part = await apiPost<PartResponse>(url.toString(), {
+      body: formData,
+    });
     log.debug("raw payload: ", part);
     return part;
   } catch (error: unknown) {
@@ -179,11 +158,6 @@ type updatePartParams = {
   file?: File;
 };
 
-/**
- * Update a part in the library
- * @returns Promise<PartResponse>
- * @throws ApiError if the request fails
- */
 export async function updatePart({
   partId,
   name,
@@ -198,7 +172,9 @@ export async function updatePart({
     if (key !== undefined) formData.append("key", key);
     if (file !== undefined) formData.append("file", file);
 
-    const part = await apiPatch<PartResponse>(url.toString(), formData);
+    const part = await apiPatch<PartResponse>(url.toString(), {
+      body: formData,
+    });
     log.debug("raw payload: ", part);
     return part;
   } catch (error: unknown) {
@@ -213,16 +189,11 @@ export async function updatePart({
   }
 }
 
-/**
- * Delete a part from the library
- * @returns Promise<void>
- * @throws ApiError if the request fails
- */
 export async function deletePart(partId: string): Promise<void> {
   const url = new URL(`${API_BASE_URL}/parts/${partId}`);
 
   try {
-    await apiDelete<void>(url.toString());
+    await apiDelete(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
@@ -235,10 +206,13 @@ export async function deletePart(partId: string): Promise<void> {
   }
 }
 
-
-
-export async function duplicateSongVersion(songId: string, songVersionId: string): Promise<SongVersion> {
-  const url = new URL(`${API_BASE_URL}/songs/${songId}/versions/${songVersionId}/duplicate`);
+export async function duplicateSongVersion(
+  songId: string,
+  songVersionId: string,
+): Promise<SongVersion> {
+  const url = new URL(
+    `${API_BASE_URL}/songs/${songId}/versions/${songVersionId}/duplicate`,
+  );
 
   try {
     const songVersion = await apiPost<SongVersion>(url.toString());
@@ -258,12 +232,6 @@ export async function duplicateSongVersion(songId: string, songVersionId: string
   }
 }
 
-
-/**
- * Publish Song Version
- * @returns Promise<void>
- * @throws ApiError if the request fails
- */
 export async function publishSongVersion(
   songId: string,
   versionId: string,
@@ -273,7 +241,7 @@ export async function publishSongVersion(
   );
 
   try {
-    await apiPost<void>(url.toString());
+    await apiPost(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(

@@ -6,11 +6,6 @@ import type { PartInstruments } from "@/core/types";
 
 const log = createLogger("partInstrumentsService");
 
-/**
- * Fetch part instrument connections from the library
- * @returns PartInstruments[]
- * @throws ApiError if the request fails
- */
 export async function fetchPartInstruments(
   songId: string,
   versionId: string,
@@ -37,11 +32,6 @@ export async function fetchPartInstruments(
   }
 }
 
-/**
- * Create part instrument connection in the library
- * @returns void
- * @throws ApiError if the request fails
- */
 export async function createPartInstrumentConnection(
   partId: string,
   instrumentId: string,
@@ -51,7 +41,7 @@ export async function createPartInstrumentConnection(
   );
 
   try {
-    await apiPost<void>(url.toString());
+    await apiPost(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
@@ -64,11 +54,6 @@ export async function createPartInstrumentConnection(
   }
 }
 
-/**
- * Delete part instrument connection from the library
- * @returns void
- * @throws ApiError if the request fails
- */
 export async function deletePartInstrumentConnection(
   partId: string,
   instrumentId: string,
@@ -78,7 +63,7 @@ export async function deletePartInstrumentConnection(
   );
 
   try {
-    await apiDelete<void>(url.toString());
+    await apiDelete(url.toString(), { response: "ignore" });
   } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw new ApiError(
