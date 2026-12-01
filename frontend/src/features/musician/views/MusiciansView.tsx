@@ -96,7 +96,7 @@ export function MusiciansView() {
     data: previewBlob,
     isPending: previewIsPending,
     error: previewError,
-  } = usePdfPreview(preview?.file.id ?? null);
+  } = usePdfPreview(preview?.file.id);
 
   const selectedConcertDetails = concerts.find(
     (c) => c.key == selectedConcertKey,

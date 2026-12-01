@@ -92,7 +92,7 @@ export function SongEditorForm({
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
-  const previewFileId = preview?.type === "saved" ? preview.fileId : null;
+  const previewFileId = preview?.type === "saved" ? preview.fileId : undefined;
 
   const {
     data: savedPreviewFile,
