@@ -1,6 +1,6 @@
 import type { SongResponse } from "@/core/types";
 
-export function initialVersionId(song: SongResponse | null) {
+export function getInitialVersionId(song: SongResponse | null) {
   if (!song) return null;
 
   const latestDraft = song.versions.find((version) => version.published_at === null);

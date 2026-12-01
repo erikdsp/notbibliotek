@@ -1,7 +1,7 @@
 import type { SongResponse } from "@/core/types";
 import type { EditableScore } from "@/features/admin/types";
 
-export function makeEditableScore(
+export function createEditableScoreFromSong(
   song: SongResponse | null,
   versionId: string | null,
 ): EditableScore | null {

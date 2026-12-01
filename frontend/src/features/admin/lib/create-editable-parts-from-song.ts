@@ -1,7 +1,7 @@
 import type { PartInstruments, SongResponse } from "@/core/types";
 import type { EditablePart } from "@/features/admin/types";
 
-export function makeEditableParts(
+export function createEditablePartsFromSong(
   song: SongResponse | null,
   versionId: string | null,
   partInstruments: PartInstruments[],
