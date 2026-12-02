@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/erikdsp/notbibliotek/backend/internal/application"
+	"github.com/erikdsp/notbibliotek/backend/internal/auth"
 	httpHandler "github.com/erikdsp/notbibliotek/backend/internal/http"
 
 	"github.com/erikdsp/notbibliotek/backend/internal/infrastructure/localfilestorage"
@@ -106,7 +107,12 @@ func main() {
 		customizationDir,
 	)
 
-	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, router)
+	sessions := auth.NewSessionManagers(db)
+	sessionHandler := sessions.Library.LoadAndSave(
+		sessions.Admin.LoadAndSave(router),
+	)
+
+	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, sessionHandler)
 
 	log.Fatal(http.ListenAndServe(":8080", corsHandler))
 
