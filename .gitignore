@@ -1,6 +1,7 @@
 # Local configuration files
 .env
 backend/.credentials/
+secrets/
 
 # Orchestra specific customization
 customization/
