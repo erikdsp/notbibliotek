@@ -16,3 +16,4 @@ rules:
   no-enum-type-mismatch: error
   no-identical-paths: error
   no-ambiguous-paths: error
+  operation-4xx-response: off

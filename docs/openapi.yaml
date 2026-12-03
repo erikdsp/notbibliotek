@@ -45,11 +45,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: Internal server error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+          $ref: "#/components/responses/InternalServerError"
       requestBody:
         required: true
         content:
@@ -57,6 +53,35 @@ paths:
             schema:
               $ref: "#/components/schemas/LoginRequest"
       security: []
+  /auth/musician/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Musician logout
+      operationId: musician-logout
+      responses:
+        "204":
+          description: Musician logged out.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security: []
+  /auth/musician/session:
+    get:
+      tags:
+        - Authentication
+      summary: Check musician access
+      operationId: musician-session
+      responses:
+        "204":
+          description: Musician access granted.
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - musicianAuth: []
+        - adminAuth: []      
+
   /auth/admin/login:
     post:
       tags:
@@ -80,11 +105,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: Internal server error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"                
+          $ref: "#/components/responses/InternalServerError"                
       requestBody:
         required: true
         content:
@@ -92,6 +113,36 @@ paths:
             schema:
               $ref: "#/components/schemas/LoginRequest"
       security: []
+  
+  /auth/admin/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Admin logout
+      operationId: admin-logout
+      responses:
+        "204":
+          description: Admin logged out.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security: []
+
+  /auth/admin/session:
+    get:
+      tags:
+        - Authentication
+      summary: Check admin access
+      operationId: admin-session
+      responses:
+        "204":
+          description: Admin access granted.
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - adminAuth: []
+       
   /songs:
     get:
       tags:
@@ -1327,7 +1378,7 @@ components:
         error:
           type: string
       required:
-        - error
+        - error        
     LoginRequest:
       type: object
       properties:
@@ -1548,6 +1599,12 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
     AuthenticationRequired:
       description: Authentication required.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalServerError:
+      description: Internal server error.
       content:
         application/json:
           schema:
