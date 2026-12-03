@@ -133,7 +133,12 @@ func main() {
 		sessions.Admin.LoadAndSave(router),
 	)
 
-	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, sessionHandler)
+	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigin, sessionHandler)
+	if err != nil {
+		log.Fatalf("configure CSRF protection: %v", err)
+	}
+
+	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, csrfHandler)
 
 	log.Fatal(http.ListenAndServe(":8080", corsHandler))
 
