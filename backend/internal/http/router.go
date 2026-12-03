@@ -40,13 +40,19 @@ func NewRouter(
 		"GET /customization/",
 		http.StripPrefix("/customization/", http.FileServer(http.Dir(customizationDir))))
 
+	// Rate limiting
+	musicianLoginLimiter := newLoginRateLimiter(musicianLoginBurst)
+	adminLoginLimiter := newLoginRateLimiter(adminLoginBurst)
+
 	// Authentication
-	mux.HandleFunc("POST /api/v1/auth/musician/login", authHandler.LoginMusician)
+	mux.Handle("POST /api/v1/auth/musician/login",
+		musicianLoginLimiter.middleware(http.HandlerFunc(authHandler.LoginMusician)))
 	mux.HandleFunc("POST /api/v1/auth/musician/logout", authHandler.LogoutMusician)
 	mux.Handle("GET /api/v1/auth/musician/session",
 		requireMusicianAccess(sessions, http.HandlerFunc(checkSession)))
 
-	mux.HandleFunc("POST /api/v1/auth/admin/login", authHandler.LoginAdmin)
+	mux.Handle("POST /api/v1/auth/admin/login",
+		adminLoginLimiter.middleware(http.HandlerFunc(authHandler.LoginAdmin)))
 	mux.HandleFunc("POST /api/v1/auth/admin/logout", authHandler.LogoutAdmin)
 	mux.Handle("GET /api/v1/auth/admin/session",
 		requireAdminAccess(sessions, http.HandlerFunc(checkSession)))

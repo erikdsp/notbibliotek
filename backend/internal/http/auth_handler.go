@@ -1,9 +1,12 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/erikdsp/notbibliotek/backend/internal/auth"
 
@@ -11,15 +14,23 @@ import (
 )
 
 const (
-	sessionRoleKey = "role"
-	musicianRole   = "musician"
-	adminRole      = "admin"
+	sessionRoleKey                   = "role"
+	musicianRole                     = "musician"
+	adminRole                        = "admin"
+	maxLoginRequestSize        int64 = 4 * 1024
+	maxConcurrentVerifications       = 2
+	maxPendingVerifications          = 32
+	verificationWaitTimeout          = 5 * time.Second
 )
+
+var errVerificationLimitReached = errors.New("verification limit reached")
 
 type AuthHandler struct {
 	sessions             auth.SessionManagers
 	musicianPasswordHash string
 	adminPasswordHash    string
+	verificationSlots    chan struct{}
+	pendingVerifications chan struct{}
 }
 
 func NewAuthHandler(
@@ -31,6 +42,8 @@ func NewAuthHandler(
 		sessions:             sessions,
 		musicianPasswordHash: musicianPasswordHash,
 		adminPasswordHash:    adminPasswordHash,
+		verificationSlots:    make(chan struct{}, maxConcurrentVerifications),
+		pendingVerifications: make(chan struct{}, maxPendingVerifications),
 	}
 }
 
@@ -57,7 +70,7 @@ func (h *AuthHandler) login(
 	passwordHash string,
 	role string,
 ) {
-	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
+	r.Body = http.MaxBytesReader(w, r.Body, maxLoginRequestSize)
 
 	var request LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
@@ -70,7 +83,21 @@ func (h *AuthHandler) login(
 		return
 	}
 
-	match, err := auth.VerifyPassword(request.Password, passwordHash)
+	match, err := h.verifyPasswordWithLimit(
+		r.Context(),
+		request.Password,
+		passwordHash,
+	)
+
+	if r.Context().Err() != nil {
+		return
+	}
+
+	if errors.Is(err, errVerificationLimitReached) {
+		writeError(w, "too many login requests", http.StatusTooManyRequests)
+		return
+	}
+
 	if err != nil {
 		log.Printf("failed to verify password: %v", err)
 		writeError(w, "internal server error", http.StatusInternalServerError)
@@ -115,4 +142,39 @@ func (h *AuthHandler) logout(
 func checkSession(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *AuthHandler) verifyPasswordWithLimit(
+	ctx context.Context,
+	password string,
+	passwordHash string,
+) (bool, error) {
+	select {
+	case h.pendingVerifications <- struct{}{}:
+		defer releaseSlot(h.pendingVerifications)
+	default:
+		return false, errVerificationLimitReached
+	}
+
+	timer := time.NewTimer(verificationWaitTimeout)
+	defer timer.Stop()
+
+	select {
+	case h.verificationSlots <- struct{}{}:
+		defer releaseSlot(h.verificationSlots)
+	case <-timer.C:
+		return false, errVerificationLimitReached
+	case <-ctx.Done():
+		return false, ctx.Err()
+	}
+
+	if ctx.Err() != nil {
+		return false, ctx.Err()
+	}
+
+	return auth.VerifyPassword(password, passwordHash)
+}
+
+func releaseSlot(slots chan struct{}) {
+	<-slots
 }
