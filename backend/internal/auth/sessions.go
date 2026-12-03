@@ -10,21 +10,21 @@ import (
 )
 
 type SessionManagers struct {
-	Library *scs.SessionManager
-	Admin   *scs.SessionManager
+	Musician *scs.SessionManager
+	Admin    *scs.SessionManager
 }
 
 func NewSessionManagers(db *sql.DB) SessionManagers {
 	sessionStore := postgresstore.New(db)
 
-	librarySessionManager := scs.New()
-	librarySessionManager.Store = sessionStore
-	librarySessionManager.Lifetime = 90 * 24 * time.Hour
-	librarySessionManager.Cookie.Name = "library_session"
-	librarySessionManager.Cookie.HttpOnly = true
-	librarySessionManager.Cookie.Secure = true
-	librarySessionManager.Cookie.Persist = true
-	librarySessionManager.Cookie.SameSite = http.SameSiteLaxMode
+	musicianSessionManager := scs.New()
+	musicianSessionManager.Store = sessionStore
+	musicianSessionManager.Lifetime = 90 * 24 * time.Hour
+	musicianSessionManager.Cookie.Name = "musician_session"
+	musicianSessionManager.Cookie.HttpOnly = true
+	musicianSessionManager.Cookie.Secure = true
+	musicianSessionManager.Cookie.Persist = true
+	musicianSessionManager.Cookie.SameSite = http.SameSiteLaxMode
 
 	adminSessionManager := scs.New()
 	adminSessionManager.Store = sessionStore
@@ -37,7 +37,7 @@ func NewSessionManagers(db *sql.DB) SessionManagers {
 	adminSessionManager.Cookie.SameSite = http.SameSiteLaxMode
 
 	return SessionManagers{
-		Library: librarySessionManager,
-		Admin:   adminSessionManager,
+		Musician: musicianSessionManager,
+		Admin:    adminSessionManager,
 	}
 }

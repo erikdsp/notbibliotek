@@ -47,7 +47,7 @@ paths:
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
         - $ref: "#/components/parameters/includeScoreQuery"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
     post:
       tags:
         - Songs
@@ -108,7 +108,7 @@ paths:
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
         - $ref: "#/components/parameters/includeScoreQuery"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
     patch:
       tags:
         - Songs
@@ -176,7 +176,7 @@ paths:
           schema:
             $ref: "#/components/schemas/ULID"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
   /files/download:
     post:
       tags:
@@ -208,7 +208,7 @@ paths:
             schema:
               $ref: "#/components/schemas/DownloadRequest"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
   /download:
     get:
       tags:
@@ -241,7 +241,7 @@ paths:
         - $ref: "#/components/parameters/instrumentQuery"
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
   /concerts/{concert_id}/download:
     get:
       tags:
@@ -278,7 +278,7 @@ paths:
         - $ref: "#/components/parameters/instrumentQuery"
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
   /songs/{song_id}/download:
     get:
       tags:
@@ -310,7 +310,7 @@ paths:
           schema:
             $ref: "#/components/schemas/ULID"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
   /songs/{song_id}/versions:
     post:
       tags:
@@ -733,7 +733,7 @@ paths:
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
     post:
       tags:
         - Instruments
@@ -841,7 +841,7 @@ paths:
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
     post:
       tags:
         - Concerts
@@ -896,7 +896,7 @@ paths:
           schema:
             $ref: "#/components/schemas/ULID"
       security:
-        - libraryAccess: []
+        - musicianAuth: []
     patch:
       tags:
         - Concerts
@@ -1468,9 +1468,9 @@ components:
       description: Admin Authentication
       scheme: bearer
       bearerFormat: JWT
-    libraryAccess:
+    musicianAuth:
       type: apiKey
-      description: Link with library access
+      description: Musician Authentication
       name: access_token
       in: query
 security: []

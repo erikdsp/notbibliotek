@@ -108,7 +108,7 @@ func main() {
 	)
 
 	sessions := auth.NewSessionManagers(db)
-	sessionHandler := sessions.Library.LoadAndSave(
+	sessionHandler := sessions.Musician.LoadAndSave(
 		sessions.Admin.LoadAndSave(router),
 	)
 
