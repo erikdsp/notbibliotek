@@ -13,6 +13,7 @@ func NewRouter(
 	fileHandler *FileHandler,
 	instrumentHandler *InstrumentHandler,
 	concertHandler *ConcertHandler,
+	authHandler *AuthHandler,
 	customizationDir string,
 ) *http.ServeMux {
 
@@ -36,6 +37,10 @@ func NewRouter(
 	mux.Handle(
 		"GET /customization/",
 		http.StripPrefix("/customization/", http.FileServer(http.Dir(customizationDir))))
+
+	// Authentication
+	mux.HandleFunc("POST /api/v1/auth/musician/login", authHandler.LoginMusician)
+	mux.HandleFunc("POST /api/v1/auth/admin/login", authHandler.LoginAdmin)
 
 	// Songs
 	mux.HandleFunc("GET /api/v1/songs", songHandler.GetAll)

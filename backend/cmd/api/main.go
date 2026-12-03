@@ -36,6 +36,16 @@ func main() {
 		log.Fatal("LOCAL_FILE_STORAGE_PATH is not set")
 	}
 
+	musicianPasswordHash, err := auth.LoadPasswordHash(os.Getenv("MUSICIAN_PASSWORD_HASH_FILE"))
+	if err != nil {
+		log.Fatalf("load musician password hash: %v", err)
+	}
+
+	adminPasswordHash, err := auth.LoadPasswordHash(os.Getenv("ADMIN_PASSWORD_HASH_FILE"))
+	if err != nil {
+		log.Fatalf("load admin password hash: %v", err)
+	}
+
 	db, err := postgres.Open(dsn)
 	if err != nil {
 		log.Fatal(err)
@@ -98,16 +108,26 @@ func main() {
 
 	customizationDir := "./customization"
 
+	sessions := auth.NewSessionManagers(db)
+	sessions.Musician.ErrorFunc = httpHandler.SessionErrorHandler
+	sessions.Admin.ErrorFunc = httpHandler.SessionErrorHandler
+
+	authHandler := httpHandler.NewAuthHandler(
+		sessions,
+		musicianPasswordHash,
+		adminPasswordHash,
+	)
+
 	router := httpHandler.NewRouter(
 		songHandler,
 		songVersionHandler,
 		fileHandler,
 		instrumentHandler,
 		concertHandler,
+		authHandler,
 		customizationDir,
 	)
 
-	sessions := auth.NewSessionManagers(db)
 	sessionHandler := sessions.Musician.LoadAndSave(
 		sessions.Admin.LoadAndSave(router),
 	)
