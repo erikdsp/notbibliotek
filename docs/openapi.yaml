@@ -7,6 +7,8 @@ servers:
   - url: http://localhost:8080/api/v1
     description: Local Development Server
 tags:
+  - name: Authentication
+    description: Musician and admin authentication
   - name: Songs
     description: Songs in the library
   - name: Downloads
@@ -20,6 +22,76 @@ tags:
   - name: Concerts
     description: Concerts and their songs
 paths:
+  /auth/musician/login:
+    post:
+      tags:
+        - Authentication
+      summary: Musician login
+      operationId: musician-login
+      responses:
+        "204":
+          description: Musician authenticated.
+          headers:
+            Set-Cookie:
+              description: Musician session cookie.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid password.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      security: []
+  /auth/admin/login:
+    post:
+      tags:
+        - Authentication
+      summary: Admin login
+      operationId: admin-login
+      responses:
+        "204":
+          description: Admin authenticated.
+          headers:
+            Set-Cookie:
+              description: Admin session cookie.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid password.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"                
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      security: []
   /songs:
     get:
       tags:
@@ -48,6 +120,7 @@ paths:
         - $ref: "#/components/parameters/includeScoreQuery"
       security:
         - musicianAuth: []
+        - adminAuth: []
     post:
       tags:
         - Songs
@@ -109,6 +182,7 @@ paths:
         - $ref: "#/components/parameters/includeScoreQuery"
       security:
         - musicianAuth: []
+        - adminAuth: []
     patch:
       tags:
         - Songs
@@ -177,6 +251,7 @@ paths:
             $ref: "#/components/schemas/ULID"
       security:
         - musicianAuth: []
+        - adminAuth: []
   /files/download:
     post:
       tags:
@@ -209,6 +284,7 @@ paths:
               $ref: "#/components/schemas/DownloadRequest"
       security:
         - musicianAuth: []
+        - adminAuth: []
   /download:
     get:
       tags:
@@ -242,6 +318,7 @@ paths:
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
       security:
         - musicianAuth: []
+        - adminAuth: []
   /concerts/{concert_id}/download:
     get:
       tags:
@@ -279,6 +356,7 @@ paths:
         - $ref: "#/components/parameters/includeUnconnectedPartsQuery"
       security:
         - musicianAuth: []
+        - adminAuth: []
   /songs/{song_id}/download:
     get:
       tags:
@@ -311,6 +389,7 @@ paths:
             $ref: "#/components/schemas/ULID"
       security:
         - musicianAuth: []
+        - adminAuth: []
   /songs/{song_id}/versions:
     post:
       tags:
@@ -734,6 +813,7 @@ paths:
           $ref: "#/components/responses/AuthenticationRequired"
       security:
         - musicianAuth: []
+        - adminAuth: []
     post:
       tags:
         - Instruments
@@ -842,6 +922,7 @@ paths:
           $ref: "#/components/responses/AuthenticationRequired"
       security:
         - musicianAuth: []
+        - adminAuth: []
     post:
       tags:
         - Concerts
@@ -897,6 +978,7 @@ paths:
             $ref: "#/components/schemas/ULID"
       security:
         - musicianAuth: []
+        - adminAuth: []
     patch:
       tags:
         - Concerts
@@ -1246,6 +1328,14 @@ components:
           type: string
       required:
         - error
+    LoginRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          format: password
+      required:
+        - password
     CreateSongRequest:
       type: object
       properties:
@@ -1464,13 +1554,13 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
   securitySchemes:
     adminAuth:
-      type: http
-      description: Admin Authentication
-      scheme: bearer
-      bearerFormat: JWT
+      type: apiKey
+      description: Admin session authentication
+      name: admin_session
+      in: cookie
     musicianAuth:
       type: apiKey
-      description: Musician Authentication
-      name: access_token
-      in: query
+      description: Musician session authentication
+      name: musician_session
+      in: cookie
 security: []
