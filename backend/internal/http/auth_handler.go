@@ -42,6 +42,14 @@ func (h *AuthHandler) LoginAdmin(w http.ResponseWriter, r *http.Request) {
 	h.login(w, r, h.sessions.Admin, h.adminPasswordHash, adminRole)
 }
 
+func (h *AuthHandler) LogoutMusician(w http.ResponseWriter, r *http.Request) {
+	h.logout(w, r, h.sessions.Musician, musicianRole)
+}
+
+func (h *AuthHandler) LogoutAdmin(w http.ResponseWriter, r *http.Request) {
+	h.logout(w, r, h.sessions.Admin, adminRole)
+}
+
 func (h *AuthHandler) login(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -82,5 +90,29 @@ func (h *AuthHandler) login(
 
 	sessionManager.Put(r.Context(), sessionRoleKey, role)
 
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *AuthHandler) logout(
+	w http.ResponseWriter,
+	r *http.Request,
+	sessionManager *scs.SessionManager,
+	role string,
+) {
+	ctx := r.Context()
+
+	if sessionManager.GetString(ctx, sessionRoleKey) == role {
+		if err := sessionManager.Destroy(ctx); err != nil {
+			log.Printf("failed to destroy session: %v", err)
+			writeError(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func checkSession(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusNoContent)
 }

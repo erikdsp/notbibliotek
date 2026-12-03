@@ -42,7 +42,14 @@ func NewRouter(
 
 	// Authentication
 	mux.HandleFunc("POST /api/v1/auth/musician/login", authHandler.LoginMusician)
+	mux.HandleFunc("POST /api/v1/auth/musician/logout", authHandler.LogoutMusician)
+	mux.Handle("GET /api/v1/auth/musician/session",
+		requireMusicianAccess(sessions, http.HandlerFunc(checkSession)))
+
 	mux.HandleFunc("POST /api/v1/auth/admin/login", authHandler.LoginAdmin)
+	mux.HandleFunc("POST /api/v1/auth/admin/logout", authHandler.LogoutAdmin)
+	mux.Handle("GET /api/v1/auth/admin/session",
+		requireAdminAccess(sessions, http.HandlerFunc(checkSession)))
 
 	// Songs
 	mux.Handle("GET /api/v1/songs",
