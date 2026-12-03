@@ -10,6 +10,12 @@ import (
 	"github.com/alexedwards/scs/v2"
 )
 
+const (
+	sessionRoleKey = "role"
+	musicianRole   = "musician"
+	adminRole      = "admin"
+)
+
 type AuthHandler struct {
 	sessions             auth.SessionManagers
 	musicianPasswordHash string
@@ -27,12 +33,6 @@ func NewAuthHandler(
 		adminPasswordHash:    adminPasswordHash,
 	}
 }
-
-const (
-	sessionRoleKey = "role"
-	musicianRole   = "musician"
-	adminRole      = "admin"
-)
 
 func (h *AuthHandler) LoginMusician(w http.ResponseWriter, r *http.Request) {
 	h.login(w, r, h.sessions.Musician, h.musicianPasswordHash, musicianRole)

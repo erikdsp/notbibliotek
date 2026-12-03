@@ -125,6 +125,7 @@ func main() {
 		instrumentHandler,
 		concertHandler,
 		authHandler,
+		sessions,
 		customizationDir,
 	)
 
