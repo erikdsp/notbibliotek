@@ -74,3 +74,19 @@ To stop the database and remove its volume:
 ```bash
 docker compose down -v
 ```
+
+### Password Rotation
+
+The following procedure applies to the local development environment.  
+
+1. Stop backend if running  
+2. Create a new password hash as required: `go run ./backend/cmd/hashpassword`  
+3. Replace the content of hash file in `secrets/`  
+4. Invalidate all sessions:
+
+    ```shell
+    docker compose exec postgres \
+    sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM sessions;"'
+    ```
+
+5. Restart backend: `make run`
