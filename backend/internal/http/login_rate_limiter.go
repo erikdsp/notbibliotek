@@ -39,7 +39,7 @@ func (l *loginRateLimiter) middleware(next http.Handler) http.Handler {
 			ip = r.RemoteAddr
 		}
 
-		if !l.allowLoginAttempt(ip) {
+		if !l.tryConsumeToken(ip) {
 			writeError(w, "too many login requests", http.StatusTooManyRequests)
 			return
 		}
@@ -48,7 +48,7 @@ func (l *loginRateLimiter) middleware(next http.Handler) http.Handler {
 	})
 }
 
-func (l *loginRateLimiter) allowLoginAttempt(ip string) bool {
+func (l *loginRateLimiter) tryConsumeToken(ip string) bool {
 	l.mutex.Lock()
 	defer l.mutex.Unlock()
 

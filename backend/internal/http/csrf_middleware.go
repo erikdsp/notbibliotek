@@ -5,10 +5,10 @@ import (
 	"strings"
 )
 
-func CSRFMiddleware(allowedOrigin string, next http.Handler) (http.Handler, error) {
+func CSRFMiddleware(allowedOrigins string, next http.Handler) (http.Handler, error) {
 	protection := http.NewCrossOriginProtection()
 
-	for _, origin := range strings.Split(allowedOrigin, ",") {
+	for _, origin := range strings.Split(allowedOrigins, ",") {
 		if err := protection.AddTrustedOrigin(strings.TrimSpace(origin)); err != nil {
 			return nil, err
 		}
