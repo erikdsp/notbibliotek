@@ -1,6 +1,6 @@
 import { useCustomizationConfig } from "@/hooks/useCustomizationConfig";
 
-export function MusiciansViewTitle() {
+export function MusicianViewTitle() {
   const { data: config, isPending, isError } = useCustomizationConfig();
 
   const orchestraName =

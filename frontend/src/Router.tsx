@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import App from "./App";
-import { MusiciansView } from "@/features/musician/views/MusiciansView";
+import { MusicianView } from "@/features/musician/views/MusicianView";
 import { AdminView } from "./features/admin/views/AdminView";
 
 export const router = createBrowserRouter([
@@ -18,7 +18,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <MusiciansView />,
+        element: <MusicianView />,
       },
       {
         path: "admin/",
