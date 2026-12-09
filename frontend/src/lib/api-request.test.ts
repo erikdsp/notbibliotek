@@ -136,6 +136,28 @@ describe("apiRequest", () => {
     },
   );
 
+  it("enables credentials for cross-origin requests", async () => {
+    const response = new Response(null, {
+      status: 204,
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const url = "https://api.example.com";
+
+    await apiRequest(url, {
+      response: "ignore",
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      url,
+      expect.objectContaining({
+        credentials: "include",
+      }),
+    );
+  });
+
   it("serializes the request body as JSON", async () => {
     const response = new Response(null, {
       status: 201,

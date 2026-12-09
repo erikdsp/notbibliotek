@@ -39,6 +39,7 @@ export async function apiRequest<T>(
   try {
     const response = await fetch(url, {
       method,
+      credentials: "include",
       headers: requestHeaders,
       body:
         body === undefined
