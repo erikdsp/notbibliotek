@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiRequest } from "./api-request";
+import { apiRequest, setHttpErrorHandler } from "./api-request";
 import { ApiError } from "@/errors/api-error";
 
 describe("apiRequest", () => {
   afterEach(() => {
+    setHttpErrorHandler(undefined);
     vi.unstubAllGlobals();
   });
 
@@ -326,9 +327,13 @@ describe("apiRequest", () => {
       vi.fn().mockRejectedValue(new Error("Network error")),
     );
 
+    const httpErrorHandler = vi.fn();
+    setHttpErrorHandler(httpErrorHandler);
+
     const result = apiRequest("https://irrelevant.com");
 
     await expect(result).rejects.toThrow(ApiError);
+    expect(httpErrorHandler).not.toHaveBeenCalled();
   });
 
   it("wraps JSON parsing errors in ApiError", async () => {
@@ -360,5 +365,80 @@ describe("apiRequest", () => {
     });
 
     await expect(result).rejects.toThrow(ApiError);
+  });
+
+  it("calls the registered HTTP error handler with the request URL and status", async () => {
+    const url = "https://url.com/unused";
+    const httpErrorHandler = vi.fn();
+
+    setHttpErrorHandler(httpErrorHandler);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 503 })),
+    );
+
+    await expect(apiRequest(url)).rejects.toBeInstanceOf(ApiError);
+
+    expect(httpErrorHandler).toHaveBeenCalledTimes(1);
+    expect(httpErrorHandler).toHaveBeenCalledWith(url, 503);
+  });
+
+  it("does not call the HTTP error handler for successful responses", async () => {
+    const response = new Response(null, {
+      status: 204,
+    });
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+
+    const httpErrorHandler = vi.fn();
+    setHttpErrorHandler(httpErrorHandler);
+
+    await apiRequest("https://successful.gov/unused", {
+      response: "ignore",
+    });
+
+    expect(httpErrorHandler).not.toHaveBeenCalled();
+  });
+
+  it("does not call the HTTP error handler after it has been unregistered", async () => {
+    const response = new Response(null, {
+      status: 404,
+    });
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+
+    const httpErrorHandler = vi.fn();
+    setHttpErrorHandler(httpErrorHandler);
+    setHttpErrorHandler(undefined);
+
+    const result = apiRequest("https://focusonthehandler.com");
+
+    await expect(result).rejects.toThrow(ApiError);
+    expect(httpErrorHandler).not.toHaveBeenCalled();
+  });
+
+  it("preserves the original ApiError when the HTTP error handler throws", async () => {
+    const response = new Response(null, {
+      status: 503,
+    });
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+
+    const httpErrorHandler = vi.fn(() => {
+      throw new Error("Handler error");
+    });
+
+    setHttpErrorHandler(httpErrorHandler);
+
+    const result = apiRequest("https://twopercentsalt.com/preservation/errors");
+
+    await expect(result).rejects.toThrow(ApiError);
+    await expect(result).rejects.toMatchObject({
+      status: 503,
+      message: "API GET failed with status 503",
+    });
+
+    expect(httpErrorHandler).toHaveBeenCalledTimes(1);
   });
 });

@@ -52,6 +52,12 @@ export async function apiRequest<T>(
     log.debug(`${method} response`, response);
 
     if (!response.ok) {
+      try {
+        httpErrorHandler?.(url, response.status);
+      } catch (error: unknown) {
+        log.error("HTTP error handler failed", error);
+      }
+
       throw new ApiError(
         `API ${method} failed with status ${response.status}`,
         url,
@@ -118,3 +124,10 @@ type RequestOptionsWithResult<T> = BaseRequestOptions & ParseResponseOptions<T>;
 
 type RequestOptionsWithoutResult = BaseRequestOptions & IgnoreResponseOptions;
 
+type HttpErrorHandler = (url: string, status: number) => void;
+
+let httpErrorHandler: HttpErrorHandler | undefined;
+
+export function setHttpErrorHandler(handler: HttpErrorHandler | undefined) {
+  httpErrorHandler = handler;
+}
