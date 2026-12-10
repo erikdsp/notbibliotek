@@ -13,6 +13,7 @@ import {
 } from "@/features/admin/loaders/admin-loaders";
 import { AdminLoginView } from "@/features/admin/views/AdminLoginView";
 import { ErrorPage } from "@/components/error-page";
+import { LoadingPage } from "@/components/loading-page";
 import { musicianLogoutAction } from "@/features/musician/actions/musician-logout-action";
 import { adminLogoutAction } from "@/features/admin/actions/admin-logout-action";
 
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     element: <App />,
 
     errorElement: <ErrorPage />,
+    hydrateFallbackElement: <LoadingPage />,
     children: [
       {
         index: true,
