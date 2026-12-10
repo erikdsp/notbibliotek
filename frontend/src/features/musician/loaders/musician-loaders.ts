@@ -1,5 +1,5 @@
 import { checkMusicianSession } from "@/services/auth-service";
-import { redirect } from "react-router";
+import { redirect, replace } from "react-router";
 
 export async function requireMusicianSession() {
   const hasValidSession = await checkMusicianSession();
@@ -15,7 +15,7 @@ export async function redirectIfMusicianAccessGranted() {
   const hasValidSession = await checkMusicianSession();
 
   if (hasValidSession) {
-    return redirect("/");
+    return replace("/");
   }
 
   return null;
