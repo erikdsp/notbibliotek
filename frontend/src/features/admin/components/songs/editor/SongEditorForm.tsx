@@ -577,7 +577,7 @@ export function SongEditorForm({
                     <p>This song has no version.</p>
                   ) : instrumentsPending ? (
                     <p>Loading instruments...</p>
-                  ) : instrumentsError ? (
+                  ) : instrumentsError && partInstruments === undefined ? (
                     <p>Failed to load instruments.</p>
                   ) : (
                     <>

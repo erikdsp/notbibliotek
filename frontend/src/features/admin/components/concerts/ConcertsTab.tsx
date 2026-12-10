@@ -25,8 +25,8 @@ export function ConcertsTab() {
   } = useConcerts();
 
   const songFilters: SongFilters = {
-    include_archived: true
-  }
+    include_archived: true,
+  };
 
   const {
     data: songs,
@@ -78,11 +78,17 @@ export function ConcertsTab() {
 
   if (concertsError) {
     log.error(concertsError);
-    return <div>Failed to load concerts.</div>;
   }
 
   if (songsError) {
     log.error(songsError);
+  }
+
+  if (concertsError && concerts === undefined) {
+    return <div>Failed to load concerts.</div>;
+  }
+
+  if (songsError && songs === undefined) {
     return <div>Failed to load songs.</div>;
   }
 

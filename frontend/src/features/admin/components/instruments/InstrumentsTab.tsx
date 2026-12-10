@@ -72,6 +72,9 @@ export function InstrumentsTab() {
 
   if (instrumentsError) {
     log.error(instrumentsError);
+  }
+
+  if (instrumentsError && instruments === undefined) {
     return <div>Failed to load instruments.</div>;
   }
 
