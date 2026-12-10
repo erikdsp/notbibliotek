@@ -41,23 +41,27 @@ export function SongsTab() {
 
   if (instrumentsError) {
     log.error(instrumentsError);
-    return <div>Failed to load instruments.</div>;
   }
 
   if (songsError) {
     log.error(songsError);
+  }
+
+  if (instrumentsError && instruments === undefined) {
+    return <div>Failed to load instruments.</div>;
+  }
+
+  if (songsError && songs === undefined) {
     return <div>Failed to load songs.</div>;
   }
 
   const safeInstruments = instruments ?? [];
   const safeSongs = songs ?? [];
-  const activeSongs = safeSongs.filter(
-    (song) => song.archived_at === null,
-  );
+  const activeSongs = safeSongs.filter((song) => song.archived_at === null);
   const archivedSongs = safeSongs.filter((song) => song.archived_at !== null);
 
   return (
-    <section className="mx-auto max-w-3xl rounded-lg">
+    <section className="w-full rounded-lg">
       <Button
         variant="outline"
         className="mx-auto flex"

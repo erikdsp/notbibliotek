@@ -113,7 +113,7 @@ const isDev = import.meta.env.DEV;
  *
  * @example
  * ```ts
- * const log = createLogger("MusiciansView");
+ * const log = createLogger("ModuleName");
  * log.debug("Debug data", nodes);
  * log.warn("Potential issue detected");
  * log.error("Critical failure");

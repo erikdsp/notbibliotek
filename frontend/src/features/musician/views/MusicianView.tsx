@@ -21,13 +21,15 @@ import { createLogger } from "@/utils/logger";
 import { getDownloadConcertRequest } from "@/features/musician/mappers/get-download-concert-request";
 import { getDownloadAllSongsRequest } from "@/features/musician/mappers/get-download-all-songs-request";
 import { filterConcertsByTimespan } from "@/features/musician/lib/filter-concerts-by-timespan";
-import { MusiciansViewTitle } from "@/features/musician/components/MusiciansViewTitle";
 import type { SongSelection } from "@/types/song-selection";
 import { concertTimespanValues } from "@/features/musician/constants/concert-timespan-options";
+import { MusicianLayout } from "@/features/musician/components/MusicianLayout";
+import { MusicianTitle } from "@/features/musician/components/MusicianTitle";
+import { LogoutFooter } from "@/components/auth/LogoutFooter";
 
-const log = createLogger("MusiciansView");
+const log = createLogger("MusicianView");
 
-export function MusiciansView() {
+export function MusicianView() {
   const [selectedConcertKey, setSelectedConcertKey] = useState<string | null>(
     null,
   );
@@ -165,44 +167,40 @@ export function MusiciansView() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="w-full max-w-5xl mx-auto flex-1 px-3 lg:px-6 py-6 pb-16 bg-background">
-        <section className="flex flex-1 flex-col items-center justify-center gap-4 md:px-3 lg:gap-6 lg:p-0">
-          <MusiciansViewTitle />
+    <MusicianLayout>
+      <MusicianTitle />
+      <Separator className={"max-w-4xl"} />
 
-          <Separator className={"max-w-4xl"} />
+      <SheetMusicFilters
+        concerts={filteredConcerts}
+        songs={allSongs}
+        selectedConcertKey={selectedConcertKey}
+        onConcertChange={handleSelectConcert}
+        selectedInstrument={selectedInstrument}
+        onInstrumentChange={handleSelectInstrument}
+        selectedSongId={selectedSongId}
+        onSongChange={handleSelectSong}
+        selectedTimespan={selectedTimespan}
+        onTimespanChange={setSelectedTimespan}
+        moreOptionsOpen={moreOptionsOpen}
+        onMoreOptionsOpenChange={setMoreOptionsOpen}
+      />
 
-          <SheetMusicFilters
-            concerts={filteredConcerts}
-            songs={allSongs}
-            selectedConcertKey={selectedConcertKey}
-            onConcertChange={handleSelectConcert}
-            selectedInstrument={selectedInstrument}
-            onInstrumentChange={handleSelectInstrument}
-            selectedSongId={selectedSongId}
-            onSongChange={handleSelectSong}
-            selectedTimespan={selectedTimespan}
-            onTimespanChange={setSelectedTimespan}
-            moreOptionsOpen={moreOptionsOpen}
-            onMoreOptionsOpenChange={setMoreOptionsOpen}
-          />
+      <Separator className={"max-w-4xl mb-3"} />
 
-          <Separator className={"max-w-4xl mb-3"} />
+      <SheetMusicSection
+        songSelection={songSelection}
+        partsSelected={partsSelected}
+        filters={filters}
+        selectedConcertDetails={selectedConcertDetails}
+        isDownloading={isDownloading}
+        onDownload={handleDownloadFile}
+        onPreview={handlePreview}
+        onDownloadAll={handleDownloadAll}
+      />
 
-          <SheetMusicSection
-            songSelection={songSelection}
-            partsSelected={partsSelected}
-            filters={filters}
-            selectedConcertDetails={selectedConcertDetails}
-            isDownloading={isDownloading}
-            onDownload={handleDownloadFile}
-            onPreview={handlePreview}
-            onDownloadAll={handleDownloadAll}
-          />
-
-          <PdfPreviewDialog preview={preview} onClose={handleClosePreview} />
-        </section>
-      </main>
-    </div>
+      <LogoutFooter className={partsSelected ? "max-w-4xl" : "max-w-2xl"}/>
+      <PdfPreviewDialog preview={preview} onClose={handleClosePreview} />
+    </MusicianLayout>
   );
 }

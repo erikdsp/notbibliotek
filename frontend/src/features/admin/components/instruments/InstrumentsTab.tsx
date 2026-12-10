@@ -72,13 +72,16 @@ export function InstrumentsTab() {
 
   if (instrumentsError) {
     log.error(instrumentsError);
+  }
+
+  if (instrumentsError && instruments === undefined) {
     return <div>Failed to load instruments.</div>;
   }
 
   const safeInstruments = instruments ?? [];
 
   return (
-    <section className="mx-auto max-w-md rounded-lg">
+    <section className="w-full rounded-lg">
       <Button variant="outline" className="mx-auto flex" onClick={handleAdd}>
         <Plus />
         Add Instrument

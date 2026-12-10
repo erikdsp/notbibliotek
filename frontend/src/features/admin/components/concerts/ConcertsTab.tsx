@@ -25,8 +25,8 @@ export function ConcertsTab() {
   } = useConcerts();
 
   const songFilters: SongFilters = {
-    include_archived: true
-  }
+    include_archived: true,
+  };
 
   const {
     data: songs,
@@ -78,11 +78,17 @@ export function ConcertsTab() {
 
   if (concertsError) {
     log.error(concertsError);
-    return <div>Failed to load concerts.</div>;
   }
 
   if (songsError) {
     log.error(songsError);
+  }
+
+  if (concertsError && concerts === undefined) {
+    return <div>Failed to load concerts.</div>;
+  }
+
+  if (songsError && songs === undefined) {
     return <div>Failed to load songs.</div>;
   }
 
@@ -91,7 +97,7 @@ export function ConcertsTab() {
   const deletingSongCount = deletingConcert?.songs.length ?? 0;
 
   return (
-    <section className="mx-auto max-w-2xl rounded-lg">
+    <section className="w-full rounded-lg">
       <Button variant="outline" className="mx-auto flex" onClick={handleAdd}>
         <Plus />
         Add Concert

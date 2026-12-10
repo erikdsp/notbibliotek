@@ -4,6 +4,10 @@ import (
 	"github.com/oklog/ulid/v2"
 )
 
+type LoginRequest struct {
+	Password string `json:"password"`
+}
+
 type CreateSongRequest struct {
 	Title string `json:"title"`
 }

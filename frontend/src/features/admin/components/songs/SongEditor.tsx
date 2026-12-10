@@ -27,7 +27,7 @@ export function SongEditor({
 
   if (!open) return null;
 
-  if (songId !== null && (isPending || error)) {
+  if (songId !== null && song === undefined && (isPending || error)) {
     if (error) {
       log.error(error);
     }

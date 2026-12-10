@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/erikdsp/notbibliotek/backend/internal/application"
+	"github.com/erikdsp/notbibliotek/backend/internal/auth"
 	httpHandler "github.com/erikdsp/notbibliotek/backend/internal/http"
 
 	"github.com/erikdsp/notbibliotek/backend/internal/infrastructure/localfilestorage"
@@ -25,6 +26,8 @@ func main() {
 		log.Fatal("DATABASE_URL is not set")
 	}
 
+	sessionCookieSecure := os.Getenv("SESSION_COOKIE_SECURE") != "false"
+
 	allowedOrigin := os.Getenv("CORS_ALLOWED_ORIGIN")
 	if allowedOrigin == "" {
 		log.Fatal("CORS_ALLOWED_ORIGIN is not set")
@@ -33,6 +36,16 @@ func main() {
 	storagePath := os.Getenv("LOCAL_FILE_STORAGE_PATH")
 	if storagePath == "" {
 		log.Fatal("LOCAL_FILE_STORAGE_PATH is not set")
+	}
+
+	musicianPasswordHash, err := auth.LoadPasswordHash(os.Getenv("MUSICIAN_PASSWORD_HASH_FILE"))
+	if err != nil {
+		log.Fatalf("load musician password hash: %v", err)
+	}
+
+	adminPasswordHash, err := auth.LoadPasswordHash(os.Getenv("ADMIN_PASSWORD_HASH_FILE"))
+	if err != nil {
+		log.Fatalf("load admin password hash: %v", err)
 	}
 
 	db, err := postgres.Open(dsn)
@@ -97,16 +110,37 @@ func main() {
 
 	customizationDir := "./customization"
 
+	sessions := auth.NewSessionManagers(db, sessionCookieSecure)
+	sessions.Musician.ErrorFunc = httpHandler.SessionErrorHandler
+	sessions.Admin.ErrorFunc = httpHandler.SessionErrorHandler
+
+	authHandler := httpHandler.NewAuthHandler(
+		sessions,
+		musicianPasswordHash,
+		adminPasswordHash,
+	)
+
 	router := httpHandler.NewRouter(
 		songHandler,
 		songVersionHandler,
 		fileHandler,
 		instrumentHandler,
 		concertHandler,
+		authHandler,
+		sessions,
 		customizationDir,
 	)
 
-	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, router)
+	sessionHandler := sessions.Musician.LoadAndSave(
+		sessions.Admin.LoadAndSave(router),
+	)
+
+	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigin, sessionHandler)
+	if err != nil {
+		log.Fatalf("configure CSRF protection: %v", err)
+	}
+
+	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, csrfHandler)
 
 	log.Fatal(http.ListenAndServe(":8080", corsHandler))
 
