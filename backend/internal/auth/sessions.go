@@ -14,7 +14,7 @@ type SessionManagers struct {
 	Admin    *scs.SessionManager
 }
 
-func NewSessionManagers(db *sql.DB) SessionManagers {
+func NewSessionManagers(db *sql.DB, cookieSecure bool) SessionManagers {
 	musicianSessionManager := scs.New()
 	musicianSessionManager.Store = postgresstore.NewWithConfig(db, postgresstore.Config{
 		TableName:       "musician_sessions",
@@ -23,7 +23,7 @@ func NewSessionManagers(db *sql.DB) SessionManagers {
 	musicianSessionManager.Lifetime = 90 * 24 * time.Hour
 	musicianSessionManager.Cookie.Name = "musician_session"
 	musicianSessionManager.Cookie.HttpOnly = true
-	musicianSessionManager.Cookie.Secure = true
+	musicianSessionManager.Cookie.Secure = cookieSecure
 	musicianSessionManager.Cookie.Persist = true
 	musicianSessionManager.Cookie.SameSite = http.SameSiteLaxMode
 
@@ -36,7 +36,7 @@ func NewSessionManagers(db *sql.DB) SessionManagers {
 	adminSessionManager.IdleTimeout = 2 * time.Hour
 	adminSessionManager.Cookie.Name = "admin_session"
 	adminSessionManager.Cookie.HttpOnly = true
-	adminSessionManager.Cookie.Secure = true
+	adminSessionManager.Cookie.Secure = cookieSecure
 	adminSessionManager.Cookie.Persist = false
 	adminSessionManager.Cookie.SameSite = http.SameSiteLaxMode
 

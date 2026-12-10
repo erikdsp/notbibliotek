@@ -26,6 +26,8 @@ func main() {
 		log.Fatal("DATABASE_URL is not set")
 	}
 
+	sessionCookieSecure := os.Getenv("SESSION_COOKIE_SECURE") != "false"
+
 	allowedOrigin := os.Getenv("CORS_ALLOWED_ORIGIN")
 	if allowedOrigin == "" {
 		log.Fatal("CORS_ALLOWED_ORIGIN is not set")
@@ -108,7 +110,7 @@ func main() {
 
 	customizationDir := "./customization"
 
-	sessions := auth.NewSessionManagers(db)
+	sessions := auth.NewSessionManagers(db, sessionCookieSecure)
 	sessions.Musician.ErrorFunc = httpHandler.SessionErrorHandler
 	sessions.Admin.ErrorFunc = httpHandler.SessionErrorHandler
 
