@@ -1,6 +1,6 @@
 import { useCustomizationConfig } from "@/hooks/useCustomizationConfig";
 
-export function AdminViewTitle() {
+export function AdminTitle() {
   const { data: config, isPending, isError } = useCustomizationConfig();
 
   const orchestraName =

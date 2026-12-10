@@ -61,7 +61,7 @@ export function SongsTab() {
   const archivedSongs = safeSongs.filter((song) => song.archived_at !== null);
 
   return (
-    <section className="mx-auto max-w-3xl rounded-lg">
+    <section className="w-full rounded-lg">
       <Button
         variant="outline"
         className="mx-auto flex"

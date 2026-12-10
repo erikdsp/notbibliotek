@@ -1,49 +1,47 @@
+import { useSearchParams } from "react-router";
+import { LogoutFooter } from "@/components/auth/LogoutFooter";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ConcertsTab } from "@/features/admin/components/concerts/ConcertsTab";
-import { InstrumentsTab } from "@/features/admin/components/instruments/InstrumentsTab";
-import { AdminViewTitle } from "@/features/admin/components/shared/AdminViewTitle";
-import { SongsTab } from "@/features/admin/components/songs/SongsTab";
-import { createLogger } from "@/utils/logger";
+import { AdminLayout } from "@/features/admin/components/shared/AdminLayout";
+import { AdminTitle } from "@/features/admin/components/shared/AdminTitle";
+import { AdminTabs } from "@/features/admin/components/shared/AdminTabs";
 
-const log = createLogger("AdminView");
+export type AdminTab = "songs" | "concerts" | "instruments";
+
+const adminTabWidths: Record<AdminTab, string> = {
+  songs: "max-w-3xl",
+  concerts: "max-w-2xl",
+  instruments: "max-w-md",
+};
+
+function isAdminTab(value: unknown): value is AdminTab {
+  return typeof value === "string" && Object.hasOwn(adminTabWidths, value);
+}
 
 export function AdminView() {
-  log.debug("Admin View");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const requestedTab = searchParams.get("tab");
+  const activeTab = isAdminTab(requestedTab) ? requestedTab : "songs";
+
+  function handleTabChange(value: unknown) {
+    if (isAdminTab(value)) {
+      setSearchParams({ tab: value });
+    }
+  }
 
   return (
-    <div className="min-h-screen">
-      <main className="w-full max-w-6xl mx-auto px-6 py-6 bg-background">
-        <section className="flex flex-1 flex-col items-center justify-center gap-4 px-5 py-6 lg:gap-6 lg:p-4">
+    <AdminLayout>
+      <AdminTitle />
 
-        <AdminViewTitle />
+      <Separator />
 
-          <Separator />
+      <AdminTabs
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        tabWidths={adminTabWidths}
+      />
 
-          <Tabs defaultValue="songs" className="w-full h-full flex flex-col">
-            <TabsList className="mb-6 mx-auto h-auto shrink-0 gap-6 rounded-none bg-transparent p-0">
-              <TabsTrigger value="songs" 
-              className="text-base rounded-none border-0 border-b-2 border-transparent bg-transparent px-5 py-3 shadow-none data-active:border-foreground"
-              >Songs</TabsTrigger>
-              <TabsTrigger value="concerts" 
-              className="text-base rounded-none border-0 border-b-2 border-transparent bg-transparent px-5 py-3 shadow-none data-active:border-foreground"
-              >Concerts</TabsTrigger>
-              <TabsTrigger value="instruments" 
-               className="text-base rounded-none border-0 border-b-2 border-transparent bg-transparent px-5 py-3 shadow-none data-active:border-foreground"
-              >Instruments</TabsTrigger>
-            </TabsList>
-            <TabsContent value="songs">
-              <SongsTab />
-            </TabsContent>
-            <TabsContent value="concerts">
-              <ConcertsTab />
-            </TabsContent>
-            <TabsContent value="instruments" className="flex-1 min-h-0 mt-0">
-              <InstrumentsTab />
-            </TabsContent>
-          </Tabs>
-        </section>
-      </main>
-    </div>
+      <LogoutFooter className={adminTabWidths[activeTab]} />
+    </AdminLayout>
   );
 }

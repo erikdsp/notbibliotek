@@ -81,7 +81,7 @@ export function InstrumentsTab() {
   const safeInstruments = instruments ?? [];
 
   return (
-    <section className="mx-auto max-w-md rounded-lg">
+    <section className="w-full rounded-lg">
       <Button variant="outline" className="mx-auto flex" onClick={handleAdd}>
         <Plus />
         Add Instrument
