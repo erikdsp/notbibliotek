@@ -1,12 +1,18 @@
 services:
   postgres:
     restart: unless-stopped
+    logging:
+      driver: local
 
   api:
     restart: unless-stopped
+    logging:
+      driver: local
 
   frontend:
     restart: unless-stopped
+    logging:
+      driver: local
     environment:
       CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:?Production domain is required}
     ports:
