@@ -1,0 +1,17 @@
+# Local configuration
+.env
+.env.*
+*.local
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+dist-ssr/
+
+# Logs
+*.log
+
+# OS X specific files
+.DS_Store

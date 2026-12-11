@@ -39,6 +39,12 @@ services:
     secrets:
       - musician_password_hash
       - admin_password_hash
+  frontend:
+    image: notbibliotek-frontend:build
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:8081:80"
 
 volumes:
   postgres_data:
