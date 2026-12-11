@@ -9,6 +9,7 @@ import (
 func TestRouter_EndpointAccess(t *testing.T) {
 	sessions := newTestSessionManagers(t)
 	musicianCookie := newTestSessionCookie(t, sessions.Musician, musicianRole)
+	trustedProxyHost := ""
 
 	router := NewRouter(
 		&SongHandler{},
@@ -19,6 +20,7 @@ func TestRouter_EndpointAccess(t *testing.T) {
 		newTestAuthHandler(t, sessions),
 		sessions,
 		t.TempDir(),
+		trustedProxyHost,
 	)
 
 	handler := wrapWithSessionMiddleware(sessions, router)

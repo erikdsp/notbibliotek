@@ -48,6 +48,8 @@ func main() {
 		log.Fatalf("load admin password hash: %v", err)
 	}
 
+	trustedProxyHost := os.Getenv("TRUSTED_PROXY_HOST")
+
 	db, err := postgres.Open(dsn)
 	if err != nil {
 		log.Fatal(err)
@@ -129,6 +131,7 @@ func main() {
 		authHandler,
 		sessions,
 		customizationDir,
+		trustedProxyHost,
 	)
 
 	sessionHandler := sessions.Musician.LoadAndSave(

@@ -31,6 +31,7 @@ services:
       LOCAL_FILE_STORAGE_PATH: /app/data/files
       MUSICIAN_PASSWORD_HASH_FILE: /run/secrets/musician_password_hash
       ADMIN_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
+      TRUSTED_PROXY_HOST: frontend
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
