@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -16,9 +17,8 @@ import (
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Fatalf("Error loading .env file: %v", err)
 	}
 
 	dsn := os.Getenv("DATABASE_URL")
@@ -28,9 +28,9 @@ func main() {
 
 	sessionCookieSecure := os.Getenv("SESSION_COOKIE_SECURE") != "false"
 
-	allowedOrigin := os.Getenv("CORS_ALLOWED_ORIGIN")
-	if allowedOrigin == "" {
-		log.Fatal("CORS_ALLOWED_ORIGIN is not set")
+	allowedOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
+	if allowedOrigins == "" {
+		log.Fatal("CORS_ALLOWED_ORIGINS is not set")
 	}
 
 	storagePath := os.Getenv("LOCAL_FILE_STORAGE_PATH")
@@ -47,6 +47,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("load admin password hash: %v", err)
 	}
+
+	trustedProxyHost := os.Getenv("TRUSTED_PROXY_HOST")
 
 	db, err := postgres.Open(dsn)
 	if err != nil {
@@ -129,18 +131,19 @@ func main() {
 		authHandler,
 		sessions,
 		customizationDir,
+		trustedProxyHost,
 	)
 
 	sessionHandler := sessions.Musician.LoadAndSave(
 		sessions.Admin.LoadAndSave(router),
 	)
 
-	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigin, sessionHandler)
+	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigins, sessionHandler)
 	if err != nil {
 		log.Fatalf("configure CSRF protection: %v", err)
 	}
 
-	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, csrfHandler)
+	corsHandler := httpHandler.CORSMiddleware(allowedOrigins, csrfHandler)
 
 	log.Fatal(http.ListenAndServe(":8080", corsHandler))
 

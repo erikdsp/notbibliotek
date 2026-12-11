@@ -17,6 +17,7 @@ func NewRouter(
 	authHandler *AuthHandler,
 	sessions auth.SessionManagers,
 	customizationDir string,
+	trustedProxyHost string,
 ) *http.ServeMux {
 
 	mux := http.NewServeMux()
@@ -41,8 +42,8 @@ func NewRouter(
 		http.StripPrefix("/customization/", http.FileServer(http.Dir(customizationDir))))
 
 	// Rate limiting
-	musicianLoginLimiter := newLoginRateLimiter(musicianLoginBurst)
-	adminLoginLimiter := newLoginRateLimiter(adminLoginBurst)
+	musicianLoginLimiter := newLoginRateLimiter(musicianLoginBurst, trustedProxyHost)
+	adminLoginLimiter := newLoginRateLimiter(adminLoginBurst, trustedProxyHost)
 
 	// Authentication
 	mux.Handle("POST /api/v1/auth/musician/login",
