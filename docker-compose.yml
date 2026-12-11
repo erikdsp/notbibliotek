@@ -33,7 +33,7 @@ services:
       ADMIN_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
       TRUSTED_PROXY_HOST: frontend
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
     volumes:
       - ./backend/data/files:/app/data/files
       - ./customization:/app/customization:ro
@@ -45,7 +45,7 @@ services:
     build:
       context: ./frontend
     ports:
-      - "127.0.0.1:8081:80"
+      - "8081:80"
 
 volumes:
   postgres_data:
