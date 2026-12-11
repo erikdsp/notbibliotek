@@ -1,5 +1,12 @@
 services:
+  postgres:
+    restart: unless-stopped
+
+  api:
+    restart: unless-stopped
+
   frontend:
+    restart: unless-stopped
     environment:
       CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:?Production domain is required}
     ports:
