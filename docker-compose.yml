@@ -5,16 +5,27 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports: 
-      - 5432:5432
     volumes:
-      - ./backend/migrations:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 5
+  migrate:
+    image: migrate/migrate:v4.19.1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/migrations:/migrations:ro
+    entrypoint:
+      - migrate
+      - -path
+      - /migrations
+      - -database
+      - postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+    command: ["up"]
 
   api:
     image: notbibliotek-api:build
@@ -24,6 +35,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
@@ -32,8 +45,6 @@ services:
       MUSICIAN_PASSWORD_HASH_FILE: /run/secrets/musician_password_hash
       ADMIN_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
       TRUSTED_PROXY_HOST: frontend
-    ports:
-      - "8080:8080"
     volumes:
       - ./backend/data/files:/app/data/files
       - ./customization:/app/customization:ro
@@ -44,8 +55,6 @@ services:
     image: notbibliotek-frontend:build
     build:
       context: ./frontend
-    ports:
-      - "8081:80"
 
 volumes:
   postgres_data:
