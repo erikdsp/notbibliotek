@@ -1,5 +1,13 @@
 :80 {
-    root * /srv
-    try_files {path} /index.html
-    file_server
+    @backend path /api/* /customization/* /docs /docs/* /openapi.yaml
+
+    handle @backend {
+        reverse_proxy api:8080
+    }
+
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
 }
