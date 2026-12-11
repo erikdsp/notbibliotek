@@ -1,0 +1,35 @@
+# Version control
+.git/
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+backend/.credentials/
+secrets/
+
+# Orchestra specific customization
+customization/
+
+# Local file storage
+backend/data/files/
+
+# Test output
+backend/internal/infrastructure/pdf/test_output/
+
+# Build artifacts
+bin/
+build/
+vendor/
+
+# Frontend
+frontend/
+
+# Logs
+**/logs/
+**/*.log
+
+# IDE/editor specific files
+.vscode/
+
+# OS X specific files
+**/.DS_Store

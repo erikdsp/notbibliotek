@@ -10,6 +10,41 @@ services:
     volumes:
       - ./backend/migrations:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql
-      
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: notbibliotek-api:build
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE}
+      LOCAL_FILE_STORAGE_PATH: /app/data/files
+      MUSICIAN_PASSWORD_HASH_FILE: /run/secrets/musician_password_hash
+      ADMIN_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./backend/data/files:/app/data/files
+      - ./customization:/app/customization:ro
+    secrets:
+      - musician_password_hash
+      - admin_password_hash
+
 volumes:
   postgres_data:
+
+secrets:
+  musician_password_hash:
+    file: ./secrets/musician_password_hash
+  admin_password_hash:
+    file: ./secrets/admin_password_hash
