@@ -28,9 +28,9 @@ func main() {
 
 	sessionCookieSecure := os.Getenv("SESSION_COOKIE_SECURE") != "false"
 
-	allowedOrigin := os.Getenv("CORS_ALLOWED_ORIGIN")
-	if allowedOrigin == "" {
-		log.Fatal("CORS_ALLOWED_ORIGIN is not set")
+	allowedOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
+	if allowedOrigins == "" {
+		log.Fatal("CORS_ALLOWED_ORIGINS is not set")
 	}
 
 	storagePath := os.Getenv("LOCAL_FILE_STORAGE_PATH")
@@ -135,12 +135,12 @@ func main() {
 		sessions.Admin.LoadAndSave(router),
 	)
 
-	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigin, sessionHandler)
+	csrfHandler, err := httpHandler.CSRFMiddleware(allowedOrigins, sessionHandler)
 	if err != nil {
 		log.Fatalf("configure CSRF protection: %v", err)
 	}
 
-	corsHandler := httpHandler.CORSMiddleware(allowedOrigin, csrfHandler)
+	corsHandler := httpHandler.CORSMiddleware(allowedOrigins, csrfHandler)
 
 	log.Fatal(http.ListenAndServe(":8080", corsHandler))
 
