@@ -4,9 +4,16 @@ services:
       - "5432:5432"
 
   api:
+    image: notbibliotek-api:build
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     ports:
       - "8080:8080"
 
   frontend:
+    image: notbibliotek-frontend:build
+    build:
+      context: ./frontend
     ports:
       - "8081:80"

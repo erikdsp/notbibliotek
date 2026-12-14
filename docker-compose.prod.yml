@@ -5,11 +5,13 @@ services:
       driver: local
 
   api:
+    image: ghcr.io/erikdsp/notbibliotek-api:${APP_VERSION:?App version is required}
     restart: unless-stopped
     logging:
       driver: local
 
   frontend:
+    image: ghcr.io/erikdsp/notbibliotek-frontend:${APP_VERSION:?App version is required}
     restart: unless-stopped
     logging:
       driver: local
