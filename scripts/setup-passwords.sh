@@ -11,10 +11,10 @@ if [[ -e "$musician_hash_file" || -e "$admin_hash_file" ]]; then
 fi
 
 echo "Musician access"
-musician_hash=$(go run ./backend/cmd/hashpassword)
+musician_hash=$(./bin/hashpassword)
 
 echo "Admin access"
-admin_hash=$(go run ./backend/cmd/hashpassword)
+admin_hash=$(./bin/hashpassword)
 
 mkdir -p -m 700 secrets
 
