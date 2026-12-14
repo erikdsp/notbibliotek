@@ -1,5 +1,7 @@
 # Local configuration files
 .env
+.env.*
+!.env.example
 backend/.credentials/
 secrets/
 
