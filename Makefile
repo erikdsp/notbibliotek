@@ -22,6 +22,7 @@ else
 	@echo "  make rebuild                             - Rebuild application images and start the application"
 	@echo "  make up-db                               - Start PostgreSQL and run database migrations"
 	@echo "  make run                                 - Run the Go backend locally"
+	@echo "  make release APP_VERSION=X.X.X           - Publish an application release"
 endif
 
 up:
@@ -54,7 +55,7 @@ deploy:
 
 else
 
-.PHONY: rebuild up-db run build-hashpassword
+.PHONY: rebuild up-db run build-hashpassword release
 
 rebuild:
 	bash scripts/compose.sh up -d --build
@@ -73,5 +74,8 @@ setup-passwords musician-password-rotate admin-password-rotate: build-hashpasswo
 
 setup-passwords:
 	bash scripts/setup-passwords.sh
+
+release:
+	bash scripts/release.sh
 
 endif
