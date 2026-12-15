@@ -67,6 +67,6 @@ password_hash=$(./bin/hashpassword)
 bash scripts/compose.sh stop api
 invalidate_sessions "$session_table"
 printf '%s\n' "$password_hash" > "$hash_file"
-bash scripts/compose.sh start api
+bash scripts/compose.sh restart --no-deps api
 
 echo "Password rotation completed."
