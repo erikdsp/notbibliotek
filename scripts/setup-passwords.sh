@@ -17,11 +17,8 @@ echo "Admin access"
 admin_hash=$(./bin/hashpassword)
 
 mkdir -p -m 700 secrets
-
-umask 022
-set -o noclobber
-
 printf '%s\n' "$musician_hash" > "$musician_hash_file"
 printf '%s\n' "$admin_hash" > "$admin_hash_file"
+chmod 644 "$musician_hash_file" "$admin_hash_file"
 
 echo "Password setup completed."
