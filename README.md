@@ -21,77 +21,22 @@ The project uses an API-first design approach. The API documentation serves as t
 - [Database Schema](docs/database-schema.md)
 - [Domain Model](docs/domain-model.md)
 
-## Get Started
+## Development
 
-### Prerequisites
+The development environment uses Docker Compose with support for running the frontend and backend locally during development.
 
-- Docker
-- Go (for password hash generation)
+Environment-specific configuration is managed through environment variables and separate Docker Compose configurations. Common development and administrative operations are provided through Makefile targets.
 
-### Setup
+## Deployment
 
-Clone the repository:
+Production images are built through GitHub Actions and published to the GitHub Container Registry (GHCR).
 
-```bash
-git clone https://github.com/erikdsp/notbibliotek.git
-cd notbibliotek
-```
+Deployment is manually initiated for a specific application release. The deployment process handles image retrieval, database migrations, application startup and distribution of administrative tools.
 
-Create a `.env` file based on `.env.example`:
+Development and production share a common command interface for application management, logging and password management, with environment-specific behavior handled by the underlying configuration and scripts.
 
-```bash
-cp .env.example .env
-```
+## License
 
-Configure the database credentials, allowed origins and session cookie settings for your environment.  
+Notbibliotek is proprietary software. All rights reserved.
 
-Generate the initial passwords (requires Go):
-
-```bash
-make setup-passwords
-```
-
-### Run the application
-
-Start the entire application using Docker Compose:
-
-```bash
-make up
-```
-
-The application is available at:
-
-```text
-http://localhost:8081
-```
-
-Swagger UI is available at:
-
-```text
-http://localhost:8081/docs
-```
-
-To rebuild the application images after source code changes:
-
-```bash
-make rebuild
-```
-
-To stop the application:
-
-```bash
-make down
-```
-
-## Password Rotation
-
-The following commands apply to the local development environment.  
-
-If running the API outside Docker, stop it before rotating the password and restart it manually afterwards.  
-
-```bash
-make musician-password-rotate
-make admin-password-rotate
-```
-
-Existing sessions for the affected access type are invalidated.
+See [LICENSE](LICENSE) for details.
