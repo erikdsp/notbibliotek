@@ -17,6 +17,7 @@ func TestRouter_EndpointAccess(t *testing.T) {
 		&FileHandler{},
 		&InstrumentHandler{},
 		&ConcertHandler{},
+		NewHealthHandler(&fakeDatabasePinger{}),
 		newTestAuthHandler(t, sessions),
 		sessions,
 		t.TempDir(),

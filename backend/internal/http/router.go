@@ -14,6 +14,7 @@ func NewRouter(
 	fileHandler *FileHandler,
 	instrumentHandler *InstrumentHandler,
 	concertHandler *ConcertHandler,
+	healthHandler *HealthHandler,
 	authHandler *AuthHandler,
 	sessions auth.SessionManagers,
 	customizationDir string,
@@ -44,6 +45,9 @@ func NewRouter(
 	// Rate limiting
 	musicianLoginLimiter := newLoginRateLimiter(musicianLoginBurst, trustedProxyHost)
 	adminLoginLimiter := newLoginRateLimiter(adminLoginBurst, trustedProxyHost)
+
+	// Health
+	mux.HandleFunc("GET /api/v1/health", healthHandler.CheckHealth)
 
 	// Authentication
 	mux.Handle("POST /api/v1/auth/musician/login",

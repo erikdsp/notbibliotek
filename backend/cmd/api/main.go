@@ -109,6 +109,7 @@ func main() {
 	fileHandler := httpHandler.NewFileHandler(fileService)
 	instrumentHandler := httpHandler.NewInstrumentHandler(instrumentService)
 	concertHandler := httpHandler.NewConcertHandler(concertService)
+	healthHandler := httpHandler.NewHealthHandler(db)
 
 	customizationDir := "./customization"
 
@@ -128,6 +129,7 @@ func main() {
 		fileHandler,
 		instrumentHandler,
 		concertHandler,
+		healthHandler,
 		authHandler,
 		sessions,
 		customizationDir,
