@@ -6,6 +6,8 @@ info:
 servers:
   - url: /api/v1
 tags:
+  - name: Health
+    description: Application health monitoring
   - name: Authentication
     description: Musician and admin authentication
   - name: Songs
@@ -21,6 +23,22 @@ tags:
   - name: Concerts
     description: Concerts and their songs
 paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health Monitoring
+      operationId: health-monitoring
+      responses:
+        "204":
+          description: Health status ok.
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
   /auth/musician/login:
     post:
       tags:
