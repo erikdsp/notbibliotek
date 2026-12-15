@@ -14,6 +14,28 @@ require_running_service() {
     fi
 }
 
+require_password_hash_file() {
+    local hash_file="$1"
+
+    if [[ ! -f "$hash_file" ]]; then
+        echo "Password hash file not found: $hash_file" >&2
+        exit 1
+    fi
+}
+
+confirm_password_rotation() {
+    local role="$1"
+	local confirmation
+
+    echo "Password rotation will invalidate all $role sessions."
+    read -r -p "Continue? [y/N] " confirmation
+
+    case "$confirmation" in
+        y|Y) ;;
+        *) exit 0 ;;
+    esac
+}
+
 invalidate_sessions() {
     local session_table="$1"
 
@@ -34,21 +56,11 @@ role="$1"
 hash_file="secrets/${role}_password_hash"
 session_table="${role}_sessions"
 
-if [[ ! -f "$hash_file" ]]; then
-    echo "Password hash file not found: $hash_file" >&2
-    exit 1
-fi
-
+require_password_hash_file "$hash_file"
 require_running_service postgres
 require_running_service api
 
-echo "Password rotation will invalidate all $role sessions."
-read -r -p "Continue? [y/N] " confirmation
-
-case "$confirmation" in
-    y|Y) ;;
-    *) exit 0 ;;
-esac
+confirm_password_rotation "$role"
 
 password_hash=$(./bin/hashpassword)
 
